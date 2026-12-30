@@ -44,7 +44,7 @@ volumeMounts:
     mountPath: {{ .Values.workdir | quote }}
   - name: tmp
     mountPath: /tmp
-{{- if .Values.program }}
+{{- if include "langpack.program" . | fromJsonArray }}
   - name: src
     mountPath: {{ .Values.srcdir | quote }}
     readOnly: true
@@ -56,9 +56,21 @@ volumeMounts:
   emptyDir: {}
 - name: tmp
   emptyDir: {}
-{{- if .Values.program }}
+{{- if include "langpack.program" . | fromJsonArray }}
 - name: src
   configMap:
     name: {{ .Release.Name }}-program
+{{- end }}
+{{- end }}
+
+{{- /* The sources as JSON. An order without any settings would have nothing to
+run and fail, so the Oberon environment gets a program that says hello. Any
+other image, command or argument is left as it was given. */ -}}
+{{- define "langpack.program" -}}
+{{- $v := .Values }}
+{{- if or $v.program $v.command $v.args (ne $v.mode "job") (not (contains "/oberon-run" $v.image)) }}
+{{- toJson ($v.program | default list) }}
+{{- else }}
+{{- toJson (list (dict "path" "Hello.Mod" "content" (.Files.Get "files/Hello.Mod"))) }}
 {{- end }}
 {{- end }}
