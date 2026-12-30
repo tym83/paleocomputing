@@ -480,7 +480,7 @@ jobs:
       # went to the cluster.
       - name: Catalog checks
         run: |
-          pip install --quiet pyyaml
+          pip install --quiet pyyaml 'markdown==3.10.2'
           python3 marketplace/tools/check.py
 
       - name: Publish and sign
