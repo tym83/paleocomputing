@@ -1,0 +1,47 @@
+" A program on the bare machine, without THE: it squares the numbers 1 to 5
+" and prints them on the console teleprinter. The processor cannot print. It
+" prepares a start order in core and wakes CHARON, the second processor, which
+" fetches the characters itself, ten a second (EWD 149, 4.1).
+
+'begin' telex = 1, n = 5,
+    boot, next, digit, print, order, code, buf, len, ten, one18, zero
+
+m[24]:
+  goto(:boot)           " IP leaves the machine here
+
+m[512]:
+boot:
+  b = :zero[8]          " the stack of the subroutine calls
+  ifoff(5)
+  a = :order            " device 1: AR0 the start order, AR1 and AR2 the counts
+  m[68] = a
+  a = 1
+  m[69] = a
+  a = 0
+  m[70] = a
+  m[71] = a
+  a = 1
+  g = a                 " g: the number to square
+
+next:
+  a = g
+  s = a
+  mulas(g)              " S := S * G
+  a = s
+  subc(:print)
+  a = g
+  a + 1
+  g = a
+u,a - (n + 1), z
+n,goto(:next)
+
+  s = len               " the start order: how many characters, and from where
+  lus(18)
+  s + (:buf - 1)
+  code = s
+  a = one18
+  m[70] = a             " one start order is ready
+  afon(telex)
+stop:
+  goto(:stop)
+
