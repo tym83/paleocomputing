@@ -68,10 +68,13 @@ print(len(re.findall('<option', m.group(1))) if m else 0)")
 done
 
 # The X8: the page boots THE at full speed; the console must reach pm2's question.
-out=$(dom "x8/index.html?autostart=1&speed=0")
-grep -q 'data-script-ok="1"' <<<"$out" && say ok "x8/index.html: page script ran to the end" \
-  || say no "x8/index.html: page script did not run"
-grep -q 'how many squares' <<<"$out" && say ok "x8/index.html: THE booted and pm2 asks its question" \
+# The machine starts after the page has loaded, and that is when --dump-dom takes the
+# page, so this one is watched over the DevTools protocol. The question is looked for
+# on the console: the text of the page quotes it too.
+console=$(node "$(dirname "$0")/../impl/ada-colors/web/results.mjs" "$chrome" \
+  "http://127.0.0.1:$port/x8/index.html?autostart=1&speed=0" 60000 \
+  "(t => document.body.dataset.scriptOk === '1' && t.includes('how many squares') ? t : '')((document.getElementById('console') || {}).textContent || '')" || true)
+grep -q 'how many squares' <<<"$console" && say ok "x8/index.html: THE booted and pm2 asks its question" \
   || say no "x8/index.html: no question from pm2 on the console"
 
 exit $bad
