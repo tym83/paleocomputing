@@ -39,3 +39,5 @@ paleocomputing-machines-default-handbook
 | `manual` | `true` | методичка рядом |
 | `host` / `manualHost` | `""` | внешние имена частей |
 | `artifactPrefix` | `paleocomputing-machines-default` | начало имён артефактов |
+
+<!-- TODO ru: README.md has new text: the default handbook (catalogImage), the X8 lab in the workbench -->

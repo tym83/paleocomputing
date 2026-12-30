@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oberon VM and Oberon Air — Paleocomputing handbook</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead { padding: 2rem 0 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  main { max-width: 44rem; }
+  main h2 { margin-top: 2.2rem; }
+  code { font-family: var(--f-mono); font-size: 0.85em; }
+  pre { background: var(--surface); border: 1px solid var(--rule); padding: 0.8rem; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+  nav.turn { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 2rem; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead"><p class="eyebrow"><a href="index.html">← Handbook</a></p></header>
+  <main>
+<h1>Oberon VM and Oberon Air</h1>
+<p>An Oberon VM is a virtual machine with Wirth's RISC5 processor, started by KubeVirt next to your Linux machines. It has its own disk, so what you save stays there after a restart.</p>
+<p>The cluster needs two things from its administrator: the KubeVirt feature gate <code>Sidecar</code>, and the platform component of this catalog, which brings a <code>virt-launcher</code> image that knows the processor. INSTALL.md shows both.</p>
+<h2>Order it</h2>
+<pre><code class="language-yaml">apiVersion: apps.cozystack.io/v1alpha1
+kind: OberonVM
+metadata:
+  name: demo
+spec:
+  storageClass: replicated
+</code></pre>
+<p>Open the VNC console of the machine in the dashboard, or run <code>virtctl -n tenant-example vnc oberon-vm-demo</code>.</p>
+<h2>The mouse</h2>
+<p>Oberon needs three mouse buttons. The middle button runs the command under the pointer. If you do not have one, hold Alt and click the left button. Ctrl and the left button give the right button, and Shift and the left button give both at once.</p>
+<h2>Bounds checks in hardware</h2>
+<p><code>hardware: chk</code> starts the machine with a processor that has the instruction <code>CHK</code>. The system on the disk runs on both processors. What the instruction saves is measured in lab O4 of <a href="02-oberon-studio.html">Oberon Studio</a>.</p>
+<h2>Machines that talk</h2>
+<p>Project Oberon connected its stations by radio. Order an <code>OberonAir</code> named <code>lab</code>, and set <code>air: lab</code> in the machines that should hear each other. Inside the machines Wirth's module <code>Net</code> works unchanged: <code>Net.StartServer</code> on both, then <code>Net.SendMsg alice hello</code> on one of them.</p>
+<p><code>commands</code> is a list of Oberon commands that the machine runs at every start, separated by semicolons.</p>
+  </main>
+  <nav class="turn"><a href="04-oberon-lab.html">← Oberon Lab</a><span></span><a href="06-oberon-kube.html">Oberon Kube →</a></nav>
+</div>
+</body>
+</html>

@@ -74,7 +74,7 @@ apps:
       icon: logos/workbench.svg
       tags: [paleocomputing, environment, meta, education]
       weight: 10
-      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "machine"], ["spec", "manual"], ["spec", "host"], ["spec", "manualHost"]]
+      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "machine"], ["spec", "manual"], ["spec", "x8Lab"], ["spec", "host"], ["spec", "manualHost"]]
 
   # The RISC5 machine as a VM. It differs from the lab fundamentally:
   # there it is a browser and a circuit simulation, here a real virtual machine
@@ -129,3 +129,19 @@ apps:
       tags: [paleocomputing, cluster, machine, kubernetes, kubevirt]
       weight: 30
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "nodes"], ["spec", "cluster"], ["spec", "key"], ["spec", "deployments"], ["spec", "memory"], ["spec", "storageClass"]]
+
+  - component: x8-lab
+    chartPath: apps/x8-lab
+    kind: X8Lab
+    plural: x8labs
+    singular: x8lab
+    prefix: x8-lab-
+    dashboard:
+      singular: X8 Lab
+      plural: X8 Labs
+      category: Paleocomputing
+      description: "Change Dijkstra's THE (1968), assemble it and run it on the Electrologica X8, in the browser"
+      icon: logos/x8-lab.svg
+      tags: [paleocomputing, machine, operating-system, education]
+      weight: 22
+      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "start"], ["spec", "host"], ["spec", "ingressClassName"], ["spec", "clusterIssuer"], ["spec", "replicas"], ["spec", "image"]]

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oberon Lab — Paleocomputing handbook</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead { padding: 2rem 0 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  main { max-width: 44rem; }
+  main h2 { margin-top: 2.2rem; }
+  code { font-family: var(--f-mono); font-size: 0.85em; }
+  pre { background: var(--surface); border: 1px solid var(--rule); padding: 0.8rem; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+  nav.turn { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 2rem; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead"><p class="eyebrow"><a href="index.html">← Handbook</a></p></header>
+  <main>
+<h1>Oberon Lab</h1>
+<p>Oberon Lab runs the whole Oberon system of Niklaus Wirth and Jürg Gutknecht in the browser. The processor is not an emulator written by hand. It is Wirth's circuit description in Verilog, compiled to WebAssembly.</p>
+<h2>Order it</h2>
+<pre><code class="language-yaml">apiVersion: apps.cozystack.io/v1alpha1
+kind: OberonLab
+metadata:
+  name: demo
+spec:
+  host: lab.example.org
+</code></pre>
+<p>Without a host, use <code>kubectl -n tenant-example port-forward svc/oberon-lab-demo 8080:80</code> and open <code>/lab.html</code>. The page has exercises and a book of eight chapters. <code>/checks.html</code> compares a processor with and without the bounds check, and <code>/kube.html</code> connects three machines over a simulated radio.</p>
+<h2>Change the processor</h2>
+<p>A change of the circuit needs Verilator, which does not run in a browser. The same application does it as a job:</p>
+<pre><code class="language-yaml">spec:
+  web: false
+  runner: true
+  task: isa
+  patch:
+    - path: rtl/RISC5.v
+      content: |
+        (your version of the file)
+</code></pre>
+<p>The job puts your files over the project, builds the processor and runs its tests. The result is in the log of the job, and a failed test makes the job fail. The job asks for two processors and 2 GiB of memory.</p>
+<p>To write Oberon programs without the windows of the system, take <a href="02-oberon-studio.html">Oberon Studio</a>.</p>
+  </main>
+  <nav class="turn"><a href="03-x8-lab.html">← X8 Lab</a><span></span><a href="05-oberon-vm.html">Oberon VM and Oberon Air →</a></nav>
+</div>
+</body>
+</html>

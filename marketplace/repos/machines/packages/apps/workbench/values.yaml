@@ -11,6 +11,12 @@ machine: true
 ## @param {bool} manual=true - Manual next to the machine.
 manual: true
 
+## @param {bool} x8Lab=false - Dijkstra's THE on the Electrologica X8 in the browser, with labs.
+x8Lab: false
+
+## @param {string} [x8LabHost] - External host name of the X8 lab.
+x8LabHost: ""
+
 ## @param {string} [host] - External host name of the machine. Empty means no ingress is created.
 host: ""
 
@@ -37,7 +43,7 @@ artifactNamespace: cozy-system
 
 ## @typedef {struct} Manual - What the manual shows.
 ## @field {string} title - Title.
-## @field {string} image - Image with ready documentation; empty means pages are used.
+## @field {string} image - Image with ready documentation; empty means the handbook of this catalog.
 
 ## @param {Manual} manualSource - Source of the manual.
 manualSource:

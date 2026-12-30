@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X8 VM — Paleocomputing handbook</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead { padding: 2rem 0 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  main { max-width: 44rem; }
+  main h2 { margin-top: 2.2rem; }
+  code { font-family: var(--f-mono); font-size: 0.85em; }
+  pre { background: var(--surface); border: 1px solid var(--rule); padding: 0.8rem; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+  nav.turn { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 2rem; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead"><p class="eyebrow"><a href="index.html">← Handbook</a></p></header>
+  <main>
+<h1>X8 VM</h1>
+<p>An X8 VM is the Electrologica X8 of 1965 as a virtual machine of KubeVirt, with Dijkstra's THE system on its tape. The VNC console shows the teleprinter and the line printer, and your keyboard is the keyboard of the operator. The machine runs at its real speed.</p>
+<p>The cluster needs the same two things as for an <a href="05-oberon-vm.html">Oberon VM</a>.</p>
+<h2>Order it</h2>
+<pre><code class="language-yaml">apiVersion: apps.cozystack.io/v1alpha1
+kind: X8VM
+metadata:
+  name: demo
+spec:
+  storageClass: replicated
+  commands: pm2 12;k scale 5
+</code></pre>
+<p><code>commands</code> are lines that are typed for the operator after the start, so this machine needs nobody at the keyboard.</p>
+<h2>What to type</h2>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pm2 12</code></td>
+<td>program 2 asked how many squares to print, and this is the answer</td>
+</tr>
+<tr>
+<td><code>k kill 2</code></td>
+<td>node 2 of the Kubernetes on THE goes silent, and its pods move</td>
+</tr>
+<tr>
+<td><code>k scale 5</code></td>
+<td>the deployment gets five replicas</td>
+</tr>
+</tbody>
+</table>
+<p>To change THE itself, take <a href="03-x8-lab.html">X8 Lab</a>.</p>
+  </main>
+  <nav class="turn"><a href="06-oberon-kube.html">← Oberon Kube</a><span></span><a href="08-langpack.html">Language Pack →</a></nav>
+</div>
+</body>
+</html>

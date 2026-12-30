@@ -302,9 +302,60 @@ def check_handbook() -> None:
         report('<a href="p1.html">' in cm["data"]["index.html"],
                "the table of contents links to the page")
 
-    # Mutation: a handbook without a source, neither image nor pages.
-    bad = run(["helm", "template", "h", str(chart)])
-    report(bad.returncode != 0, "mutation: a handbook without a source is rejected")
+    # Without a source the order used to fail; now it is the handbook of the catalog.
+    r = run(["helm", "template", "h", str(chart)])
+    docs = [d for d in yaml.safe_load_all(r.stdout) if isinstance(d, dict)] if r.returncode == 0 else []
+    web = next((d for d in docs if d["kind"] == "Deployment"), None)
+    conf = next((d["data"]["nginx.conf"] for d in docs if d["kind"] == "ConfigMap"), "")
+    report(web is not None and "/labs-web:" in web["spec"]["template"]["spec"]["containers"][0]["image"]
+           and "return 302 /manual/;" in conf,
+           "without pages and an image it serves the handbook of the catalog")
+    r = run([sys.executable, "tools/mkmanual.py", "--check"], cwd=ROOT.parent / "impl")
+    report(r.returncode == 0, "a chapter for every application, with values the schemas know"
+           + ("" if r.returncode == 0 else f": {(r.stdout + r.stderr).strip()}"))
+
+
+# ─── 5a. The browser labs ───────────────────────────────────────────────────
+LABS = {"ada-colors": "languages", "oberon-studio": "languages", "x8-lab": "machines"}
+
+
+def lab_page(chart: pathlib.Path, *sets: str) -> str | None:
+    """Where / leads, as a path of the site; None if the chart refuses the values."""
+    r = run(["helm", "template", "t", str(chart), *[a for s in sets for a in ("--set", s)]])
+    m = re.search(r'return 302 "([^"]+)";', r.stdout)
+    return m.group(1) if r.returncode == 0 and m else None
+
+
+def lab_page_problem(url: str) -> str | None:
+    """The page of the image has to exist: the paths of deploy/Containerfile.labs."""
+    path = re.sub(r"[?#].*", "", url).lstrip("/")
+    top, rest = path.split("/", 1)
+    base = {"red": "site/red", "studio": "site/studio", "x8": "impl/x8-the/web"}.get(top)
+    if base is None or not (ROOT.parent / base / (rest or "index.html")).is_file():
+        return f"{url} is not in the image"
+    return None
+
+
+def check_labs() -> None:
+    print("\nBrowser labs")
+    charts = {n: ROOT / "repos" / r / "packages/apps" / n for n, r in LABS.items()}
+    first = charts["ada-colors"]
+    files = sorted(p.name for p in (first / "templates").iterdir())
+    report(all(sorted(p.name for p in (c / "templates").iterdir()) == files and
+               all((c / "templates" / f).read_bytes() == (first / "templates" / f).read_bytes() for f in files)
+               for c in charts.values()), "the three charts share their templates byte for byte")
+    for name, chart in charts.items():
+        starts = json.loads((chart / "values.schema.json").read_text(encoding="utf-8"))["properties"]["start"]["enum"]
+        urls = {s: lab_page(chart, f"start={s}") for s in starts}
+        bad = [str(u and lab_page_problem(u) or "no page") for u in urls.values() if not u or lab_page_problem(u)]
+        report(not bad, f"{name}: every start opens a page of the image ({', '.join(starts)})" + (f": {'; '.join(bad)}" if bad else ""))
+    r = run(["helm", "template", "t", str(first), "--set", "host=a.example.org", "--set", "clusterIssuer=le"])
+    ing = next((d for d in yaml.safe_load_all(r.stdout) if isinstance(d, dict) and d["kind"] == "Ingress"), {})
+    report(bool(ing) and ing["spec"]["tls"][0]["hosts"] == ["a.example.org"], "an issuer gives the host a certificate")
+    report("Cross-Origin-Embedder-Policy require-corp" in r.stdout and "Cross-Origin-Opener-Policy same-origin" in r.stdout,
+           "the pages are cross-origin isolated: without it the tasks of the Adas have no shared memory")
+    report(lab_page(first, "start=nonsense") is None, "negative control: an unknown start is rejected")
+    report(lab_page_problem("/red/no-such-page.html") is not None, "negative control: a page missing from the image is recognized")
 
 
 # ─── 6. Images: collisions with the platform ────────────────────────────────
@@ -1236,6 +1287,7 @@ def main() -> None:
     check_metaapp()
     check_kube()
     check_handbook()
+    check_labs()
     check_images()
     check_langpack()
     check_schema_roots()

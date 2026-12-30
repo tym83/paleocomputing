@@ -17,3 +17,35 @@ apps:
       icon: logos/langpack.svg
       tags: [paleocomputing, language, runtime, job]
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "language"], ["spec", "image"], ["spec", "mode"], ["spec", "program"], ["spec", "command"], ["spec", "args"], ["spec", "host"]]
+
+  - component: ada-colors
+    chartPath: apps/ada-colors
+    kind: AdaColors
+    plural: adacolors
+    singular: adacolor
+    prefix: ada-colors-
+    dashboard:
+      singular: Ada Colors
+      plural: Ada Colors
+      category: Paleocomputing
+      description: "RED, GREEN, BLUE and YELLOW, the four designs behind Ada: an editor, compilers and labs in the browser"
+      icon: logos/ada-colors.svg
+      tags: [paleocomputing, language, compiler, education]
+      weight: 30
+      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "start"], ["spec", "language"], ["spec", "host"], ["spec", "ingressClassName"], ["spec", "clusterIssuer"], ["spec", "replicas"], ["spec", "image"]]
+
+  - component: oberon-studio
+    chartPath: apps/oberon-studio
+    kind: OberonStudio
+    plural: oberonstudios
+    singular: oberonstudio
+    prefix: oberon-studio-
+    dashboard:
+      singular: Oberon Studio
+      plural: Oberon Studios
+      category: Paleocomputing
+      description: "Write Oberon in the browser: Wirth's compiler and processor, bounds checks in hardware, a language model, labs"
+      icon: logos/oberon-studio.svg
+      tags: [paleocomputing, language, compiler, education]
+      weight: 31
+      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "start"], ["spec", "host"], ["spec", "ingressClassName"], ["spec", "clusterIssuer"], ["spec", "replicas"], ["spec", "image"]]

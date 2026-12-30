@@ -36,6 +36,7 @@ platform itself have exactly one variant.
 | parameter | default | what it does |
 |---|---|---|
 | `machine` | `true` | machine with the labs |
-| `manual` | `true` | manual next to it |
+| `manual` | `true` | manual next to it: the handbook of the catalog, or your own image in `manualSource.image` |
+| `x8Lab` / `x8LabHost` | `false` / `""` | Dijkstra's THE on the X8 in the browser, and its host name |
 | `host` / `manualHost` | `""` | external host names of the parts |
 | `artifactPrefix` | `paleocomputing-machines-default` | prefix of artifact names |

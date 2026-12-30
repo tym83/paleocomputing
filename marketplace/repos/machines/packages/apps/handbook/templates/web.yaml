@@ -20,7 +20,7 @@ spec:
         runAsGroup: 101
       containers:
         - name: docs
-          image: {{ (.Values.image | default .Values.baseImage) | quote }}
+          image: {{ .Values.image | default (ternary .Values.baseImage .Values.catalogImage (not (empty .Values.pages))) | quote }}
           ports: [{ name: http, containerPort: 8080 }]
           readinessProbe:
             httpGet: { path: /index.html, port: http }
@@ -37,8 +37,10 @@ spec:
           volumeMounts:
             - { name: cache, mountPath: /var/cache/nginx }
             - { name: run,   mountPath: /tmp }
-            {{- if not .Values.image }}
+            {{- if and .Values.pages (not .Values.image) }}
             - { name: pages, mountPath: /usr/share/nginx/html, readOnly: true }
+            {{- end }}
+            {{- if not .Values.image }}
             - name: nginxconf
               mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
@@ -47,10 +49,12 @@ spec:
       volumes:
         - { name: cache, emptyDir: {} }
         - { name: run,   emptyDir: {} }
-        {{- if not .Values.image }}
+        {{- if and .Values.pages (not .Values.image) }}
         - name: pages
           configMap:
             name: {{ .Release.Name }}-pages
+        {{- end }}
+        {{- if not .Values.image }}
         - name: nginxconf
           configMap:
             name: {{ .Release.Name }}-nginx

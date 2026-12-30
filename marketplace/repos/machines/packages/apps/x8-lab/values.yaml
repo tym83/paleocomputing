@@ -1,0 +1,28 @@
+##
+## @section What opens first
+##
+
+## @param {string} start=labs - `labs` opens the exercises with the assembler, `machine` the
+## running machine with its teleprinter, line printer and core pages.
+## @x-cozystack-options {enum: [labs, machine]}
+start: labs
+
+##
+## @section How it is exposed
+##
+
+## @param {string} [host] - External host name. Empty means no ingress is created.
+host: ""
+
+## @param {string} [ingressClassName] - Ingress class. Empty means the cluster default.
+ingressClassName: ""
+
+## @param {string} [clusterIssuer] - cert-manager ClusterIssuer for the certificate
+## of the host, for example letsencrypt-prod. Empty means plain http.
+clusterIssuer: ""
+
+## @param {int} replicas=1 - Number of replicas.
+replicas: 1
+
+## @param {string} image - Image with the pages, the compilers and the machines.
+image: ghcr.io/tym83/paleocomputing/labs-web:dev

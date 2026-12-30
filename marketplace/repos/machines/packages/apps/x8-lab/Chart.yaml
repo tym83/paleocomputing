@@ -1,0 +1,12 @@
+apiVersion: v2
+name: x8-lab
+description: "Dijkstra's THE system on the Electrologica X8 in the browser: the live machine, an ELAN assembler and labs"
+icon: /logos/x8-lab.svg
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+# Read by templates/: what opens at / for each value of `start`, and the page of the probes.
+annotations:
+  paleocomputing.io/page-labs: /x8/lab.html
+  paleocomputing.io/page-machine: /x8/
+  paleocomputing.io/probe: /x8/lab.html

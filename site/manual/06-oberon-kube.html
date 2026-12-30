@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oberon Kube — Paleocomputing handbook</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead { padding: 2rem 0 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  main { max-width: 44rem; }
+  main h2 { margin-top: 2.2rem; }
+  code { font-family: var(--f-mono); font-size: 0.85em; }
+  pre { background: var(--surface); border: 1px solid var(--rule); padding: 0.8rem; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+  nav.turn { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 2rem; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead"><p class="eyebrow"><a href="index.html">← Handbook</a></p></header>
+  <main>
+<h1>Oberon Kube</h1>
+<p>Oberon Kube is a small Kubernetes in which everything is Oberon. The control plane is one module of less than a thousand lines. The nodes are Oberon machines, and they talk to the control plane over the radio of Project Oberon.</p>
+<h2>Order it</h2>
+<pre><code class="language-yaml">apiVersion: apps.cozystack.io/v1alpha1
+kind: OberonKube
+metadata:
+  name: farm
+spec:
+  nodes: 2
+  key: 00c0ffee00c0ffee
+  deployments: web 4 Ticker
+</code></pre>
+<p>One order makes an air, a control plane and a machine for each node. They need the same things from the administrator as an <a href="05-oberon-vm.html">Oberon VM</a>. Every machine keeps one processor core of its host busy, because the main loop of Oberon never sleeps.</p>
+<p>Change the key before you use it. Every message on the air is signed with it, and the nodes obey only messages with the right signature.</p>
+<h2>Try it</h2>
+<p>Open the VNC console of the control plane and run <code>Kube.Get</code>. It lists the nodes, the deployment and the pods. <code>Kube.Apply web 6 Ticker2</code> scales the deployment and rolls it over to another module, one pod at a time. Then stop the machine of a node in the dashboard and watch its pods move.</p>
+<p>A pod is an Oberon module that the node loads. <code>Ticker</code> and <code>Ticker2</code> are on the disk of every node, and <code>Ticker.Show</code> on a node shows them counting.</p>
+<h2>Without virtual machines</h2>
+<p>The same control plane runs in the browser: as lab O7 of <a href="02-oberon-studio.html">Oberon Studio</a>, and with three machines on the page <code>/kube.html</code> of <a href="04-oberon-lab.html">Oberon Lab</a>. Its versions in the four 1979 languages are among the examples of <a href="01-ada-colors.html">Ada Colors</a>.</p>
+  </main>
+  <nav class="turn"><a href="05-oberon-vm.html">← Oberon VM and Oberon Air</a><span></span><a href="07-x8-vm.html">X8 VM →</a></nav>
+</div>
+</body>
+</html>

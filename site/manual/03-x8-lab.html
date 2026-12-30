@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X8 Lab — Paleocomputing handbook</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead { padding: 2rem 0 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  main { max-width: 44rem; }
+  main h2 { margin-top: 2.2rem; }
+  code { font-family: var(--f-mono); font-size: 0.85em; }
+  pre { background: var(--surface); border: 1px solid var(--rule); padding: 0.8rem; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+  nav.turn { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 2rem; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead"><p class="eyebrow"><a href="index.html">← Handbook</a></p></header>
+  <main>
+<h1>X8 Lab</h1>
+<p>The Electrologica X8 was a Dutch computer of 1965. Edsger Dijkstra's group in Eindhoven wrote the THE multiprogramming system for it. That is where semaphores and the design of a system in layers come from. The original text of THE is not known to survive. The one here was written again in the machine code of the X8 from Dijkstra's papers.</p>
+<p>X8 Lab gives you that program, the assembler and the machine in a browser page. You change THE, the assembler makes a paper tape, and the X8 reads the tape and starts.</p>
+<h2>Order it</h2>
+<pre><code class="language-yaml">apiVersion: apps.cozystack.io/v1alpha1
+kind: X8Lab
+metadata:
+  name: demo
+spec:
+  start: labs
+  host: x8.example.org
+</code></pre>
+<p>Without a host, use <code>kubectl -n tenant-example port-forward svc/x8-lab-demo 8080:80</code>. The first run loads Python for the assembler, about 5 MB compressed.</p>
+<h2>The labs</h2>
+<p>There are six labs with 14 tasks. The first is a program for the bare machine, without any system. The others change THE: fewer pages of core, a system call from a lower layer to a higher one, another time slice, another operator.</p>
+<p>Lab X3 shows why Dijkstra put the message interpreter above the segment controller. Set <code>layerbreak = 1</code>, and the machine waits for ever: each of the two layers needs the other one first.</p>
+<p>The time of the machine is virtual. 150 seconds of the X8 pass in a few seconds of yours, and every run with the same input prints the same text.</p>
+<h2>The live machine</h2>
+<p><code>start: machine</code> opens the machine at its real speed, with the teleprinter, the line printer and the pages of core as they change. Type <code>pm2 12</code> when the program asks how many squares to print.</p>
+<p>A machine that stays in the cluster and that several people can open is an <a href="07-x8-vm.html">X8 VM</a>.</p>
+  </main>
+  <nav class="turn"><a href="02-oberon-studio.html">← Oberon Studio</a><span></span><a href="04-oberon-lab.html">Oberon Lab →</a></nav>
+</div>
+</body>
+</html>

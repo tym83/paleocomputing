@@ -30,3 +30,5 @@
 | `pages` | `[]` | страницы: `name`, `title`, `body` |
 | `image` | `""` | образ с готовой документацией |
 | `host` | `""` | внешнее имя; пусто — ingress не создаётся |
+
+<!-- TODO ru: README.md has new text: the default handbook (catalogImage), the X8 lab in the workbench -->
