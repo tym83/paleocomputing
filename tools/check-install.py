@@ -3,7 +3,7 @@
 
     tools/check-install.py                     one version everywhere, not older than
                                                the last release (on every change)
-    tools/check-install.py --release v0.1.24   that release (when publishing)
+    tools/check-install.py --release v0.1.25   that release (when publishing)
 """
 import pathlib
 import re

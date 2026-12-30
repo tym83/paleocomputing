@@ -56,8 +56,8 @@ sudo install cozypkg /usr/local/bin/
 Каталог состоит из двух репозиториев: языков и машин. Команда `tap` подключает репозиторий, но ничего не устанавливает:
 
 ```sh
-cozypkg tap oci://ghcr.io/tym83/paleocomputing/languages:v0.1.24
-cozypkg tap oci://ghcr.io/tym83/paleocomputing/machines:v0.1.24
+cozypkg tap oci://ghcr.io/tym83/paleocomputing/languages:v0.1.25
+cozypkg tap oci://ghcr.io/tym83/paleocomputing/machines:v0.1.25
 ```
 
 Чтобы их приложения появились в каталоге каждого тенанта, создайте для каждого репозитория `Package`:
@@ -123,7 +123,7 @@ kubectl -n cozy-kubevirt get kubevirt kubevirt -o jsonpath='{.spec.configuration
 Вторая — образ `virt-launcher`, в котором есть эмуляторы. **Это изменение затрагивает все виртуальные машины кластера.** KubeVirt переводит на новый образ каждую из них: те, что можно перенести на ходу, мигрируют, а остальные перезапускаются. Выберите подходящее время и подтвердите согласие аннотацией:
 
 ```sh
-cozypkg tap oci://ghcr.io/tym83/paleocomputing/platform:v0.1.24
+cozypkg tap oci://ghcr.io/tym83/paleocomputing/platform:v0.1.25
 cozypkg add paleocomputing.platform --allow-privileged
 kubectl -n cozy-kubevirt annotate kubevirt kubevirt paleocomputing.io/allow-workload-update=true
 kubectl -n cozy-kubevirt get configmap kubevirt-paleo-launcher-status -o jsonpath='{.data.state}'
@@ -190,7 +190,7 @@ cozypkg untap paleocomputing.platform
 Им нужны Helm 3.8 или новее и один неймспейс, а других прав не требуется:
 
 ```sh
-helm install ada-colors oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.24 \
+helm install ada-colors oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.25 \
   --namespace paleocomputing --create-namespace --wait
 kubectl -n paleocomputing port-forward service/ada-colors 8080:80
 ```
@@ -198,13 +198,13 @@ kubectl -n paleocomputing port-forward service/ada-colors 8080:80
 Откройте <http://localhost:8080/>. Остальные приложения устанавливаются так же, а их сервисы называются по именам релизов Helm:
 
 ```sh
-helm install oberon-studio oci://ghcr.io/tym83/paleocomputing/charts/oberon-studio --version 0.1.24 --namespace paleocomputing --create-namespace --wait
-helm install x8-lab oci://ghcr.io/tym83/paleocomputing/charts/x8-lab --version 0.1.24 --namespace paleocomputing --create-namespace --wait
-helm install oberon-lab oci://ghcr.io/tym83/paleocomputing/charts/oberon-lab --version 0.1.24 --namespace paleocomputing --create-namespace --wait
-helm install handbook oci://ghcr.io/tym83/paleocomputing/charts/handbook --version 0.1.24 --namespace paleocomputing --create-namespace --wait
+helm install oberon-studio oci://ghcr.io/tym83/paleocomputing/charts/oberon-studio --version 0.1.25 --namespace paleocomputing --create-namespace --wait
+helm install x8-lab oci://ghcr.io/tym83/paleocomputing/charts/x8-lab --version 0.1.25 --namespace paleocomputing --create-namespace --wait
+helm install oberon-lab oci://ghcr.io/tym83/paleocomputing/charts/oberon-lab --version 0.1.25 --namespace paleocomputing --create-namespace --wait
+helm install handbook oci://ghcr.io/tym83/paleocomputing/charts/handbook --version 0.1.25 --namespace paleocomputing --create-namespace --wait
 ```
 
-Параметры, описанные в справочнике, — это значения (values) чартов. Их список выводит команда `helm show values oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.24`.
+Параметры, описанные в справочнике, — это значения (values) чартов. Их список выводит команда `helm show values oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.25`.
 
 ### Один запуск программы
 
@@ -227,7 +227,7 @@ args: ["Hello.Mod", "--", "Hello.World"]
 ```
 
 ```sh
-helm install hello oci://ghcr.io/tym83/paleocomputing/charts/langpack --version 0.1.24 \
+helm install hello oci://ghcr.io/tym83/paleocomputing/charts/langpack --version 0.1.25 \
   --namespace paleocomputing --create-namespace --values hello.yaml --wait --wait-for-jobs
 kubectl -n paleocomputing logs job/hello
 ```
@@ -239,7 +239,7 @@ kubectl -n paleocomputing logs job/hello
 Для Oberon VM и X8 VM нужен [KubeVirt](https://kubevirt.io/user-guide/cluster_admin/installation/) версии v1.8.4 или v1.9.0. Его подготовка описана в шагах 1 и 2 руководства [«Оберон в своём KubeVirt»](kubevirt/GUIDE.ru.md): там включают функцию `Sidecar` и меняют образ `virt-launcher`. Там же показано, как вернуть всё обратно. После этих шагов выполните команды ниже, указав вместо `standard` класс хранения вашего кластера:
 
 ```sh
-helm install wirth oci://ghcr.io/tym83/paleocomputing/charts/oberon-vm --version 0.1.24 \
+helm install wirth oci://ghcr.io/tym83/paleocomputing/charts/oberon-vm --version 0.1.25 \
   --namespace paleocomputing --create-namespace --set storageClass=standard
 kubectl -n paleocomputing wait vm/oberon-vm-wirth --for=condition=Ready --timeout=20m
 virtctl -n paleocomputing vnc oberon-vm-wirth
@@ -254,13 +254,13 @@ virtctl -n paleocomputing vnc oberon-vm-wirth
 Упражнения открываются [на сайте](https://tym83.github.io/paleocomputing/), устанавливать для них ничего не нужно. Те же страницы в Docker работают без сети:
 
 ```sh
-docker run --rm -p 8080:8080 ghcr.io/tym83/paleocomputing/labs-web:v0.1.24
+docker run --rm -p 8080:8080 ghcr.io/tym83/paleocomputing/labs-web:v0.1.25
 ```
 
 Откройте <http://localhost:8080/>. Это справочник со ссылками на все упражнения. Система Оберон находится в другом образе:
 
 ```sh
-docker run --rm -p 8081:8080 ghcr.io/tym83/paleocomputing/oberon-web:v0.1.24
+docker run --rm -p 8081:8080 ghcr.io/tym83/paleocomputing/oberon-web:v0.1.25
 ```
 
 Откройте <http://localhost:8081/>.
@@ -268,8 +268,8 @@ docker run --rm -p 8081:8080 ghcr.io/tym83/paleocomputing/oberon-web:v0.1.24
 Можно скомпилировать и запустить файл из текущего каталога: `Hello.Mod` из примера выше или программу на RED (`.red`), GREEN (`.grn`), BLUE (`.blu`) или YELLOW (`.yel`):
 
 ```sh
-docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/oberon-run:v0.1.24 Hello.Mod -- Hello.World
-docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/ada-colors-run:v0.1.24 hello.grn
+docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/oberon-run:v0.1.25 Hello.Mod -- Hello.World
+docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/ada-colors-run:v0.1.25 hello.grn
 ```
 
 Как запустить машину с Обероном в QEMU и открыть её экран по VNC, описано в [руководстве по QEMU](qemu/GUIDE.ru.md).
