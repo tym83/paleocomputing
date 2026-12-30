@@ -15,5 +15,5 @@ apps:
       category: Paleocomputing
       description: The Oberon compiler without an OS, for one-off runs or a standing service
       icon: logos/langpack.svg
-      tags: [paleocomputing, language, environment, runtime]
+      tags: [paleocomputing, language, runtime, job]
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "language"], ["spec", "image"], ["spec", "mode"], ["spec", "program"], ["spec", "command"], ["spec", "args"], ["spec", "host"]]

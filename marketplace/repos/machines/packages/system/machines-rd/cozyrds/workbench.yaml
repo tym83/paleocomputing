@@ -19,6 +19,7 @@ spec:
       kind: ExternalArtifact
       name: paleocomputing-machines-default-workbench
       namespace: cozy-system
+    waitStrategy: legacy
   dashboard:
     singular: Workbench
     plural: Workbenches

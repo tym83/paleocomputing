@@ -1148,6 +1148,86 @@ def check_fill_not_blocking() -> None:
            "negative control: a fill hook next to a machine is recognized")
 
 
+# What an application is: the tags that tell machines, languages and operating
+# systems apart in the one category of the catalog.
+KIND_TAGS = {"machine", "language", "operating-system", "network", "cluster", "documentation", "environment"}
+
+
+def app_entries() -> list[tuple[str, pathlib.Path, dict]]:
+    """(component, chart, generated definition) of every catalog application."""
+    out = []
+    for rd in sorted(ROOT.glob("repos/*/packages/system/*-rd")):
+        spec = yaml.safe_load((rd / "appdefs.yaml").read_text(encoding="utf-8"))
+        for app in spec["apps"]:
+            doc = yaml.safe_load((rd / "cozyrds" / f"{app['component']}.yaml").read_text(encoding="utf-8"))
+            out.append((app["component"], rd.parents[1] / app["chartPath"], doc))
+    return out
+
+
+def example(chart: pathlib.Path) -> list[str]:
+    """Values a chart cannot be rendered without, and those that turn on its optional pods."""
+    return {"handbook": ["--set-json", 'pages=[{"name":"p","title":"P","body":"t"}]'],
+            "oberon-lab": ["--set", "runner=true"]}.get(chart.name, [])
+
+
+def waits_for_its_releases(kinds: set[str], doc: dict) -> bool:
+    return "HelmRelease" in kinds and doc["spec"]["release"].get("waitStrategy") != "legacy"
+
+
+def not_restricted(docs: list[dict]) -> list[str]:
+    """Pods that the restricted Pod Security standard would refuse."""
+    bad = []
+    for d in docs:
+        if d.get("kind") not in ("Deployment", "Job", "StatefulSet"):
+            continue
+        spec = d["spec"]["template"]["spec"]
+        pod = spec.get("securityContext") or {}
+        for c in spec.get("initContainers", []) + spec["containers"]:
+            own = c.get("securityContext") or {}
+            where = f"{d['metadata']['name']}/{c['name']}"
+            if not own.get("runAsNonRoot", pod.get("runAsNonRoot")):
+                bad.append(f"{where}: runAsNonRoot")
+            if (own.get("seccompProfile") or pod.get("seccompProfile") or {}).get("type") != "RuntimeDefault":
+                bad.append(f"{where}: seccompProfile")
+            if own.get("allowPrivilegeEscalation") is not False:
+                bad.append(f"{where}: allowPrivilegeEscalation")
+            if "ALL" not in (own.get("capabilities") or {}).get("drop", []):
+                bad.append(f"{where}: capabilities")
+    return bad
+
+
+def check_applications() -> None:
+    """What every application of the catalog has to have."""
+    print("\nEvery application")
+    entries = app_entries()
+    for name, chart, doc in entries:
+        r = run(["helm", "template", "t", str(chart), "--namespace", "ns", *example(chart)])
+        docs = [d for d in yaml.safe_load_all(r.stdout) if isinstance(d, dict)] if r.returncode == 0 else []
+        kinds = {d["kind"] for d in docs}
+        report(bool(docs) and not waits_for_its_releases(kinds, doc),
+               f"{name}: " + ("does not wait for the releases it makes" if "HelmRelease" in kinds else "makes no releases")
+               + ("" if docs else f": {r.stderr.strip()}"))
+        bad = not_restricted(docs)
+        report(not bad, f"{name}: its pods pass the restricted Pod Security standard" + (f": {'; '.join(bad)}" if bad else ""))
+        dash = doc["spec"]["dashboard"]
+        report(dash["category"] == "Paleocomputing" and "paleocomputing" in dash["tags"]
+               and bool(KIND_TAGS & set(dash["tags"])),
+               f"{name}: category Paleocomputing, kind told by tags ({', '.join(sorted(KIND_TAGS & set(dash['tags'])))})")
+    # The names are cluster-wide: other catalogs share them.
+    for field in ("kind", "plural", "singular"):
+        values = [doc["spec"]["application"][field] for _, _, doc in entries]
+        report(len(values) == len(set(values)), f"{field} is unique across the repositories")
+    # Negative controls.
+    _, _, doc = next(e for e in entries if e[0] == "workbench")
+    broken = copy.deepcopy(doc)
+    del broken["spec"]["release"]["waitStrategy"]
+    report(waits_for_its_releases({"HelmRelease"}, broken),
+           "negative control: a workbench without waitStrategy: legacy is recognized")
+    report(bool(not_restricted([{"kind": "Job", "metadata": {"name": "j"}, "spec": {"template": {"spec": {
+        "containers": [{"name": "c", "image": "i"}]}}}}])),
+        "negative control: a pod without a security context is recognized")
+
+
 def main() -> None:
     print("Checks of the \"Forgotten Systems\" catalog")
     check_index()
@@ -1161,6 +1241,7 @@ def main() -> None:
     check_schema_roots()
     check_nginx_workers()
     check_components_declared_twice()
+    check_applications()
     check_no_volume_upgrade_hooks()
     check_apiserver_egress()
     check_platform_launcher()

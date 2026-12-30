@@ -27,8 +27,8 @@ spec:
     tags:
     - paleocomputing
     - language
-    - environment
     - runtime
+    - job
     keysOrder:
     - - apiVersion
     - - kind

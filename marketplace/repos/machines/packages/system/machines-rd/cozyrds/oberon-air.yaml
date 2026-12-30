@@ -26,9 +26,9 @@ spec:
     description: The air between Oberon machines — Wirth's radio network, so machines can talk over Net
     tags:
     - paleocomputing
-    - networking
+    - network
+    - machine
     - emulation
-    - retrocomputing
     keysOrder:
     - - apiVersion
     - - kind

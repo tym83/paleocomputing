@@ -33,6 +33,7 @@ spec:
       restartPolicy: Never
       securityContext:
         runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
         runAsUser: 65532
         runAsGroup: 65532
         fsGroup: 65532
@@ -56,6 +57,9 @@ spec:
           volumeMounts:
             - { name: cm,   mountPath: /cm }
             - { name: work, mountPath: /work }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
         - name: tree
           # Verilator and the compiler write to build/, so the project tree is
           # copied into a volume: the image root stays read-only.
@@ -63,6 +67,9 @@ spec:
           command: ["/bin/sh", "-c", "cp -a /lab/. /tree/"]
           volumeMounts:
             - { name: tree, mountPath: /tree }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
       containers:
         - name: lab
           image: {{ .Values.images.runner | quote }}

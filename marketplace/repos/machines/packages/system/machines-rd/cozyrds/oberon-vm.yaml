@@ -27,9 +27,9 @@ spec:
     tags:
     - paleocomputing
     - machine
+    - operating-system
     - kubevirt
     - architecture
-    - retrocomputing
     weight: 20
     keysOrder:
     - - apiVersion
