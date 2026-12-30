@@ -34,8 +34,12 @@ RUN set -eu; \
     cd /src; \
     echo "export const CLANG_URL = new URL('./clang/bundle.js', import.meta.url).href;" > html/red/clang-url.js; \
     echo "self.PYODIDE_URL = './pyodide/';" > html/x8/pyodide-url.js; \
-    echo '<!doctype html><title>Paleocomputing</title><meta http-equiv="refresh" content="0; url=manual/"><a href="manual/">Handbook</a>' > html/index.html
+    echo '<!doctype html><title>Paleocomputing</title><meta http-equiv="refresh" content="0; url=manual/"><a href="manual/">Handbook</a>' > html/index.html; \
+    find html -type f -size +64k ! -name '*.zip' -exec gzip -9 -k {} +
 
 FROM docker.io/nginxinc/nginx-unprivileged:1.29-alpine
 COPY --from=pages /src/html/ /usr/share/nginx/html/
+# clang is 100 MB: compressing it for every reader took a pod with a small limit a
+# minute. The charts bring their own nginx.conf; this one is for docker run.
+COPY impl/deploy/labs/labs.conf /etc/nginx/conf.d/labs.conf
 EXPOSE 8080

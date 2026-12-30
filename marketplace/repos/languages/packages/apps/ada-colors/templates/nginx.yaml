@@ -32,6 +32,7 @@ data:
       keepalive_timeout 65;
       access_log    off;
       gzip          on;
+      gzip_static   on;
       gzip_types    application/wasm application/javascript text/javascript application/json text/css;
 
       server {
