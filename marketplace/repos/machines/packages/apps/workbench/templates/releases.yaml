@@ -11,7 +11,7 @@ metadata:
 spec:
   chartRef:
     kind: ExternalArtifact
-    name: {{ include "workbench.artifact" (dict "root" $ "component" "oberon-lab") }}
+    name: {{ include "workbench.artifact" (dict "root" $ "component" "oberon-lab") | quote }}
     namespace: {{ .Values.artifactNamespace | quote }}
   interval: 5m
   timeout: 15m
@@ -34,7 +34,7 @@ metadata:
 spec:
   chartRef:
     kind: ExternalArtifact
-    name: {{ include "workbench.artifact" (dict "root" $ "component" "handbook") }}
+    name: {{ include "workbench.artifact" (dict "root" $ "component" "handbook") | quote }}
     namespace: {{ .Values.artifactNamespace | quote }}
   interval: 5m
   timeout: 15m
@@ -56,7 +56,7 @@ metadata:
 spec:
   chartRef:
     kind: ExternalArtifact
-    name: {{ include "workbench.artifact" (dict "root" $ "component" "x8-lab") }}
+    name: {{ include "workbench.artifact" (dict "root" $ "component" "x8-lab") | quote }}
     namespace: {{ .Values.artifactNamespace | quote }}
   interval: 5m
   timeout: 15m

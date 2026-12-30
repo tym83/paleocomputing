@@ -402,6 +402,17 @@ def check_langpack() -> None:
     report(kinds == {"Deployment", "Service", "Ingress"},
            f"a persistent environment yields a deployment and access: {sorted(kinds)}")
 
+    # An order without settings has to run something: it used to fail with
+    # "nothing to run". The greeting must not reach images of other languages.
+    r = run(["helm", "template", "l", str(chart)])
+    report("MODULE Hello" in r.stdout and "kind: ConfigMap" in r.stdout,
+           "an order without settings runs the greeting")
+    for name, extra in {"another image": base[4:], "a command": ["--set-json", 'command=["x"]'],
+                        "arguments": ["--set-json", 'args=["x"]']}.items():
+        r = run(["helm", "template", "l", str(chart)] + extra)
+        report(r.returncode == 0 and "MODULE Hello" not in r.stdout and "readOnly: true" not in r.stdout,
+               f"the greeting stays away from {name}")
+
     # Sources are mounted read-only, the working directory writable.
     r = run(base + ["--set-json", f"program={prog}"])
     job = next(d for d in yaml.safe_load_all(r.stdout)

@@ -43,7 +43,7 @@ metadata:
 spec:
   chartRef:
     kind: ExternalArtifact
-    name: {{ include "oberon-kube.artifact" (dict "root" $ "component" "oberon-air") }}
+    name: {{ include "oberon-kube.artifact" (dict "root" $ "component" "oberon-air") | quote }}
     namespace: {{ .Values.artifactNamespace | quote }}
   interval: 5m
   timeout: 10m
@@ -56,7 +56,7 @@ metadata:
 spec:
   chartRef:
     kind: ExternalArtifact
-    name: {{ include "oberon-kube.artifact" (dict "root" $ "component" "oberon-vm") }}
+    name: {{ include "oberon-kube.artifact" (dict "root" $ "component" "oberon-vm") | quote }}
     namespace: {{ .Values.artifactNamespace | quote }}
   interval: 5m
   timeout: 10m
@@ -73,7 +73,7 @@ metadata:
 spec:
   chartRef:
     kind: ExternalArtifact
-    name: {{ include "oberon-kube.artifact" (dict "root" $ "component" "oberon-vm") }}
+    name: {{ include "oberon-kube.artifact" (dict "root" $ "component" "oberon-vm") | quote }}
     namespace: {{ $.Values.artifactNamespace | quote }}
   interval: 5m
   timeout: 10m

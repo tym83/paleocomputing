@@ -31,7 +31,7 @@ working directory.
 | `language` | — | language name, required |
 | `image` | — | image with the implementation, required |
 | `mode` | `job` | `job` is a one-off run, `service` a persistent environment |
-| `program` | `[]` | sources: `path`, `content` |
+| `program` | `[]` | sources: `path`, `content`; without them the Oberon image compiles and runs a short greeting |
 | `command` / `args` | `[]` | what to run |
 | `host` | `""` | external host name; cannot be set in `job` mode |
 

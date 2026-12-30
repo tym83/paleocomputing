@@ -1,4 +1,5 @@
-{{- if .Values.program }}
+{{- $program := include "langpack.program" . | fromJsonArray }}
+{{- if $program }}
 {{- if eq .Values.srcdir .Values.workdir }}
 {{- fail "langpack: srcdir and workdir are the same; sources are read-only and would cover the working directory" }}
 {{- end }}
@@ -10,7 +11,7 @@ metadata:
 # The program text is encoded with toJson: it is multi-line and arbitrary,
 # and a YAML literal block would break it apart on indentation.
 data:
-  {{- range $f := .Values.program }}
+  {{- range $f := $program }}
   {{ $f.path }}: {{ $f.content | toJson }}
   {{- end }}
 {{- end }}

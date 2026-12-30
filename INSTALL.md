@@ -56,8 +56,8 @@ sudo install cozypkg /usr/local/bin/
 The catalog is two repositories, languages and machines. `tap` registers a repository and installs nothing:
 
 ```sh
-cozypkg tap oci://ghcr.io/tym83/paleocomputing/languages:v0.1.24
-cozypkg tap oci://ghcr.io/tym83/paleocomputing/machines:v0.1.24
+cozypkg tap oci://ghcr.io/tym83/paleocomputing/languages:v0.1.25
+cozypkg tap oci://ghcr.io/tym83/paleocomputing/machines:v0.1.25
 ```
 
 To put their applications into the catalog of every tenant, create a `Package` for each:
@@ -123,7 +123,7 @@ Cozystack writes this package itself, so look at the last command again after an
 The second change is a `virt-launcher` image that has the emulators. **It affects every virtual machine of the cluster.** KubeVirt moves all of them to the new image: it migrates those that can migrate and restarts the others. Choose the time for it, and then give your consent with the annotation:
 
 ```sh
-cozypkg tap oci://ghcr.io/tym83/paleocomputing/platform:v0.1.24
+cozypkg tap oci://ghcr.io/tym83/paleocomputing/platform:v0.1.25
 cozypkg add paleocomputing.platform --allow-privileged
 kubectl -n cozy-kubevirt annotate kubevirt kubevirt paleocomputing.io/allow-workload-update=true
 kubectl -n cozy-kubevirt get configmap kubevirt-paleo-launcher-status -o jsonpath='{.data.state}'
@@ -190,7 +190,7 @@ cozypkg untap paleocomputing.platform
 They need Helm 3.8 or later and one namespace, and no other rights:
 
 ```sh
-helm install ada-colors oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.24 \
+helm install ada-colors oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.25 \
   --namespace paleocomputing --create-namespace --wait
 kubectl -n paleocomputing port-forward service/ada-colors 8080:80
 ```
@@ -198,13 +198,13 @@ kubectl -n paleocomputing port-forward service/ada-colors 8080:80
 Open <http://localhost:8080/>. The others install in the same way, and their services have the names of the releases:
 
 ```sh
-helm install oberon-studio oci://ghcr.io/tym83/paleocomputing/charts/oberon-studio --version 0.1.24 --namespace paleocomputing --create-namespace --wait
-helm install x8-lab oci://ghcr.io/tym83/paleocomputing/charts/x8-lab --version 0.1.24 --namespace paleocomputing --create-namespace --wait
-helm install oberon-lab oci://ghcr.io/tym83/paleocomputing/charts/oberon-lab --version 0.1.24 --namespace paleocomputing --create-namespace --wait
-helm install handbook oci://ghcr.io/tym83/paleocomputing/charts/handbook --version 0.1.24 --namespace paleocomputing --create-namespace --wait
+helm install oberon-studio oci://ghcr.io/tym83/paleocomputing/charts/oberon-studio --version 0.1.25 --namespace paleocomputing --create-namespace --wait
+helm install x8-lab oci://ghcr.io/tym83/paleocomputing/charts/x8-lab --version 0.1.25 --namespace paleocomputing --create-namespace --wait
+helm install oberon-lab oci://ghcr.io/tym83/paleocomputing/charts/oberon-lab --version 0.1.25 --namespace paleocomputing --create-namespace --wait
+helm install handbook oci://ghcr.io/tym83/paleocomputing/charts/handbook --version 0.1.25 --namespace paleocomputing --create-namespace --wait
 ```
 
-The settings in the handbook are the values of the charts. `helm show values oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.24` lists them.
+The settings in the handbook are the values of the charts. `helm show values oci://ghcr.io/tym83/paleocomputing/charts/ada-colors --version 0.1.25` lists them.
 
 ### One run of a program
 
@@ -227,7 +227,7 @@ args: ["Hello.Mod", "--", "Hello.World"]
 ```
 
 ```sh
-helm install hello oci://ghcr.io/tym83/paleocomputing/charts/langpack --version 0.1.24 \
+helm install hello oci://ghcr.io/tym83/paleocomputing/charts/langpack --version 0.1.25 \
   --namespace paleocomputing --create-namespace --values hello.yaml --wait --wait-for-jobs
 kubectl -n paleocomputing logs job/hello
 ```
@@ -239,7 +239,7 @@ The log ends with `hello, RISC5`.
 Oberon VM and X8 VM need [KubeVirt](https://kubevirt.io/user-guide/cluster_admin/installation/) v1.8.4 or v1.9.0. The guide [Oberon in your own KubeVirt](kubevirt/GUIDE.md) prepares it in steps 1 and 2: the feature gate `Sidecar` and the `virt-launcher` image. It also shows how to go back. After these steps, with the name of a storage class of your cluster in place of `standard`:
 
 ```sh
-helm install wirth oci://ghcr.io/tym83/paleocomputing/charts/oberon-vm --version 0.1.24 \
+helm install wirth oci://ghcr.io/tym83/paleocomputing/charts/oberon-vm --version 0.1.25 \
   --namespace paleocomputing --create-namespace --set storageClass=standard
 kubectl -n paleocomputing wait vm/oberon-vm-wirth --for=condition=Ready --timeout=20m
 virtctl -n paleocomputing vnc oberon-vm-wirth
@@ -254,13 +254,13 @@ virtctl -n paleocomputing vnc oberon-vm-wirth
 The labs are [on the web](https://tym83.github.io/paleocomputing/), with nothing to install. The same pages from Docker work without a network:
 
 ```sh
-docker run --rm -p 8080:8080 ghcr.io/tym83/paleocomputing/labs-web:v0.1.24
+docker run --rm -p 8080:8080 ghcr.io/tym83/paleocomputing/labs-web:v0.1.25
 ```
 
 Open <http://localhost:8080/>. It is the handbook, with links to all the labs. The Oberon system is in another image:
 
 ```sh
-docker run --rm -p 8081:8080 ghcr.io/tym83/paleocomputing/oberon-web:v0.1.24
+docker run --rm -p 8081:8080 ghcr.io/tym83/paleocomputing/oberon-web:v0.1.25
 ```
 
 Open <http://localhost:8081/>.
@@ -268,8 +268,8 @@ Open <http://localhost:8081/>.
 To compile and run a file from the current directory, `Hello.Mod` from above or a program in RED (`.red`), GREEN (`.grn`), BLUE (`.blu`) or YELLOW (`.yel`):
 
 ```sh
-docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/oberon-run:v0.1.24 Hello.Mod -- Hello.World
-docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/ada-colors-run:v0.1.24 hello.grn
+docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/oberon-run:v0.1.25 Hello.Mod -- Hello.World
+docker run --rm --volume "$PWD:/src:ro" ghcr.io/tym83/paleocomputing/ada-colors-run:v0.1.25 hello.grn
 ```
 
 The Oberon machine in QEMU, with a window over VNC, is in the [guide for plain QEMU](qemu/GUIDE.md).
