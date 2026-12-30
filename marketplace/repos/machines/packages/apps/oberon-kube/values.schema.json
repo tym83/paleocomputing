@@ -35,11 +35,12 @@
       "default": "128Mi"
     },
     "storageClass": {
+      "pattern": "^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$",
       "type": "string",
       "description": "Storage class of the machines' volumes",
       "default": "replicated"
     },
-    "artifactPrefix": { "type": "string", "minLength": 1 },
-    "artifactNamespace": { "type": "string", "minLength": 1 }
+    "artifactPrefix": { "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "type": "string", "minLength": 1 },
+    "artifactNamespace": { "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "type": "string", "minLength": 1 }
   }
 }

@@ -481,7 +481,7 @@ jobs:
       - name: Catalog checks
         run: |
           pip install --quiet pyyaml 'markdown==3.10.2'
-          python3 marketplace/tools/check.py
+          make -C marketplace check
 
       - name: Publish and sign
         run: |

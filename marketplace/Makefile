@@ -20,6 +20,7 @@ help:
 
 check:
 	@python3 tools/check.py
+	@python3 tools/check-injection.py --values '{"cluster":"c"}' repos/*/packages/apps/*/
 
 # The standard Cozystack validator. Each repository is checked separately:
 # each has its own artifact root.
