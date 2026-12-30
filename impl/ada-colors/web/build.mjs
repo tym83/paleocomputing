@@ -148,7 +148,7 @@ return {
 const LANGS = { '.red': 'red', '.grn': 'green', '.blu': 'blue', '.yel': 'yellow' };
 const read = (p) => fs.readFileSync(path.join(A, p), 'utf8');
 const sed = (script, text) => execFileSync('sed', ['-f', path.join(A, script)],
-  { input: text, env: { ...process.env, LC_ALL: 'C' } }).toString();
+  { cwd: A, input: text, env: { ...process.env, LC_ALL: 'C' } }).toString();
 const fixed = (script, text) => fs.existsSync(path.join(A, script)) ? sed(script, text) : text;
 const part = (p) => fs.existsSync(path.join(A, p)) ? read(p) : '';
 
