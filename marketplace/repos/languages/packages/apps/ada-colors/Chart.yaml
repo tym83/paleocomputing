@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ada-colors
+description: "RED, GREEN, BLUE and YELLOW, the four designs of 1978-79 from which Ada was chosen: write, compile and run in the browser"
+icon: /logos/ada-colors.svg
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+# Read by templates/: what opens at / for each value of `start`, and the page of the probes.
+annotations:
+  paleocomputing.io/page-labs: /red/labs.html
+  paleocomputing.io/page-editor: /red/
+  paleocomputing.io/probe: /red/labs.html

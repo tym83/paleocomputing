@@ -26,10 +26,11 @@ spec:
     description: Oberon on Wirth's own Verilog, in the browser — thirteen labs and a handbook
     tags:
     - paleocomputing
+    - machine
+    - operating-system
+    - lab
     - education
     - emulation
-    - retrocomputing
-    - machine
     keysOrder:
     - - apiVersion
     - - kind

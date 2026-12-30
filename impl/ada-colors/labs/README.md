@@ -1,11 +1,17 @@
 [Русская версия](README.ru.md)
 
-# Labs: what RED, BLUE and YELLOW can do
+# Labs: what RED, GREEN, BLUE and YELLOW can do
 
 Twelve short exercises on RED, the language that lost the DoD-1 competition to
 GREEN in 1979. Each one takes 10–20 minutes. The programs are in `labs/red/`, and
 `labs/check.sh` tells you whether a task is done. It translates your file with
-`build/redc`, runs it and looks at what came out. BLUE and YELLOW have their own sections below.
+`build/redc`, runs it and looks at what came out. GREEN, BLUE and YELLOW have their own
+sections below.
+
+The same labs open in a browser, with the same checks: `site/red/labs.html`, on
+the [site](https://tym83.github.io/paleocomputing/red/labs.html) and in the
+Cozystack application `ada-colors`. Labs 10 and 11 need the repository, so they
+are only here.
 
 ```sh
 make                         # builds redc from its seed and checks the fixed point
@@ -55,6 +61,40 @@ labs/check.sh 11 break /tmp/c1.red
 Reference solutions for the change, break and build tasks are in
 `labs/solutions/`. `labs/verify.sh` checks the checker: each solution must pass,
 and the unchanged program must not. CI runs it on every pull request.
+
+## GREEN
+
+Six exercises on GREEN, the design of Cii Honeywell Bull that won in 1979 and
+became Ada. They are about what sets it apart from the other three. The programs
+are in `labs/green/`, the lab numbers start with `g`.
+
+```sh
+make -C green fixpoint       # builds greenc from its seed and checks the fixed point
+labs/check.sh g1 look        # run lab G1 as it is
+labs/check.sh g2 break       # check your change to labs/green/g2-guards.grn
+```
+
+| # | Program | Task | What you should see |
+|---|---|---|---|
+| g1 | `g1-rendezvous.grn` | **look**: the server answers at once, then works 20 ms more | The caller goes on at 20 ms: it is held until the accept body ends (RM79 9.5) |
+| | | **change**: move the delay after `end ASK` | The caller goes on at 0 ms |
+| | | **break**: remove `initiate SERVER` | `TASKING_ERROR`: a GREEN task starts only when it is initiated |
+| g2 | `g2-guards.grn` | **look**: a buffer whose select has guards | `put 4` waits until an item is taken |
+| | | **change**: `SIZE : constant INTEGER := 1` | Producer and consumer go in step |
+| | | **break**: remove `when COUNT > 0 =>` | An item comes out twice, then deadlock |
+| g3 | `g3-private.grn` | **change**: add a function `PEEK` to the package | `peek 7` |
+| | | **break**: write `S.TOP := 0;` outside the package | `are not visible here` (RM79 7.4) |
+| g4 | `g4-generics.grn` | **look**: two instances of `EXCHANGE`, both called `SWAP` | The arguments choose the instance |
+| | | **build**: a generic `BIGGER` that takes its comparison as a parameter | `bigger 7` |
+| | | **break**: call `EXCHANGE(I, J)` | A generic unit cannot be called, only its instances (RM79 12) |
+| g5 | `g5-lock.grn` | **look**: worker 1 fails holding a lock that is a server task | Only one worker gets through |
+| | | **change**: call `LOCK.RELEASE` in the handler | `2 of 2 workers through` |
+| | | **break**: remove the last `abort` | Deadlock: the main program waits for its tasks |
+| g6 | `g6-semaphores.grn` | **look**: P and V of THE made of rendezvous | 54 rendezvous for nine lines |
+| | | **change**: `ITEMS` to 4 | 72 rendezvous |
+| | | **break**: start `MUTEX` at 0 | Deadlock |
+
+The solutions are in `labs/solutions/g*.grn`.
 
 ## BLUE
 

@@ -1,5 +1,5 @@
-{{- if and (not .Values.machine) (not .Values.manual) }}
-{{- fail "workbench: an environment without a single part makes no sense; enable machine or manual" }}
+{{- if and (not .Values.machine) (not .Values.manual) (not .Values.x8Lab) }}
+{{- fail "workbench: an environment without a single part makes no sense; enable machine, manual or x8Lab" }}
 {{- end }}
 {{- if .Values.machine }}
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -38,26 +38,29 @@ spec:
     namespace: {{ .Values.artifactNamespace | quote }}
   interval: 5m
   timeout: 15m
-  {{- /* The manual is installed together with the machine. If the catalog
-         entry has no image of its own with documentation, the environment
-         still comes up: a start page is served. */}}
+  {{- /* Without an image of its own the manual is the handbook of this catalog. */}}
   values:
     title: {{ .Values.manualSource.title | quote }}
     image: {{ .Values.manualSource.image | quote }}
     host: {{ .Values.manualHost | quote }}
     ingressClassName: {{ .Values.ingressClassName | quote }}
-    {{- if not .Values.manualSource.image }}
-    pages:
-      - name: start
-        title: "Getting started"
-        body: |
-          This environment brought up a machine and a manual next to it.
-
-          Machine: nine browser labs, the CPU is compiled to WASM.
-          It opens at /lab.html on the machine host.
-
-          Manual: served here. The catalog entry has no documentation image
-          of its own, so this start page is shown instead;
-          set an image in manualSource.image or your own pages list.
-    {{- end }}
+{{- end }}
+{{- if .Values.x8Lab }}
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: {{ .Release.Name }}-x8-lab
+  labels:
+    {{- include "workbench.labels" . | nindent 4 }}
+spec:
+  chartRef:
+    kind: ExternalArtifact
+    name: {{ include "workbench.artifact" (dict "root" $ "component" "x8-lab") }}
+    namespace: {{ .Values.artifactNamespace | quote }}
+  interval: 5m
+  timeout: 15m
+  values:
+    host: {{ .Values.x8LabHost | quote }}
+    ingressClassName: {{ .Values.ingressClassName | quote }}
 {{- end }}

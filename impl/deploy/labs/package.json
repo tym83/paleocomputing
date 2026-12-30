@@ -1,0 +1,9 @@
+{
+  "name": "paleocomputing-labs-web",
+  "private": true,
+  "description": "What the image labs-web carries so that its pages load nothing from outside: clang (red/) and Python (x8/). The versions are the ones the pages name.",
+  "dependencies": {
+    "@yowasp/clang": "22.0.0-git20542-10",
+    "pyodide": "0.29.5"
+  }
+}

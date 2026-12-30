@@ -54,6 +54,9 @@ need="index.html style.css ru/index.html ru/oberon/index.html cozystack/index.ht
       oberon/kube.html oberon/kube-air.js oberon/oberon-kube.dsk.gz
       oberon/book/index.html oberon/book/en/index.html
       x8/index.html x8/x8page.js x8/x8.js x8/x8.wasm x8/the.tape x8/the.json
+      x8/lab.html x8/lab.js x8/lab-programs.js red/labs.html red/labs-page.js
+      studio/index.html studio/norebo.wasm studio/toolchains.json studio/LM.Weights
+      manual/index.html manual/01-ada-colors.html
       red/index.html red/app.js red/paleo.js red/run.js red/thread.js red/clang-worker.js
       red/flags.js red/pack.js red/examples.js red/coi-serviceworker.js
       red/redc.wasm red/greenc.wasm red/toolchain.bin"

@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "oberon-studio",
+  "type": "object",
+  "$comment": "The schema root is intentionally NOT closed: cozystack-engine injects its own keys (_cluster, _namespace) into the values of every tenant application, and with additionalProperties:false Helm rejects the values entirely, so the application does not deploy.",
+  "properties": {
+    "start": {
+      "type": "string",
+      "enum": [
+        "labs",
+        "editor"
+      ]
+    },
+    "host": {
+      "type": "string"
+    },
+    "ingressClassName": {
+      "type": "string"
+    },
+    "clusterIssuer": {
+      "type": "string"
+    },
+    "replicas": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

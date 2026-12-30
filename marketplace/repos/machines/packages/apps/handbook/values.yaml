@@ -11,8 +11,8 @@ title: Handbook
 ## @field {string} body - Page text.
 
 ## @param {[]Page} pages - Pages served as is.
-## Needed when the catalog entry has no image of its own with documentation:
-## then the manual is deployed on stock nginx and nothing needs to be built.
+## With pages the manual is deployed on stock nginx and nothing needs to be
+## built. Without pages and without an image the handbook of this catalog is served.
 pages: []
 
 ## @param {string} [image] - Image that already contains built documentation
@@ -36,3 +36,7 @@ ingressClassName: ""
 ## @param {string} baseImage=nginxinc/nginx-unprivileged:1.27-alpine - Serving
 ## image when there is no image of its own with documentation.
 baseImage: nginxinc/nginx-unprivileged:1.27-alpine
+
+## @param {string} catalogImage - Image with the handbook of this catalog, served
+## when neither `image` nor `pages` is set.
+catalogImage: ghcr.io/tym83/paleocomputing/labs-web:dev

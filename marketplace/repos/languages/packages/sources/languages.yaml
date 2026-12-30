@@ -22,6 +22,10 @@ spec:
       components:
         - name: langpack
           path: apps/langpack
+        - name: ada-colors
+          path: apps/ada-colors
+        - name: oberon-studio
+          path: apps/oberon-studio
         - name: languages-rd
           path: system/languages-rd
           install:

@@ -7,6 +7,7 @@
     "title":    { "type": "string", "minLength": 1 },
     "image":    { "type": "string" },
     "baseImage":{ "type": "string", "minLength": 1 },
+    "catalogImage": { "type": "string", "minLength": 1 },
     "replicas": { "type": "integer", "minimum": 0 },
     "host":     { "type": "string" },
     "ingressClassName": { "type": "string" },

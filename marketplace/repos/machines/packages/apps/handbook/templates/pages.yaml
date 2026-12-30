@@ -1,7 +1,4 @@
-{{- if not .Values.image }}
-{{- if not .Values.pages }}
-{{- fail "handbook: either an image with built documentation or a non-empty pages list is required" }}
-{{- end }}
+{{- if and .Values.pages (not .Values.image) }}
 apiVersion: v1
 kind: ConfigMap
 metadata:

@@ -78,3 +78,14 @@ indicate actual or intended publication of this file»*. Из-за этого с
 * Не в репозитории: страница загружает clang и lld, собранные в WebAssembly,
   [@yowasp/clang](https://www.npmjs.com/package/@yowasp/clang) (ISC; LLVM —
   Apache-2.0 WITH LLVM-exception), с jsDelivr.
+
+## Образ с упражнениями для браузера (`labs-web`)
+
+`impl/deploy/Containerfile.labs` кладёт в образ без изменений то, что перечислено
+ниже, чтобы страницам не нужен был доступ в интернет. В репозитории этих файлов нет;
+версии закреплены в `impl/deploy/labs/package-lock.json`.
+
+* [@yowasp/clang](https://www.npmjs.com/package/@yowasp/clang): clang и lld для
+  WebAssembly, ISC; LLVM — Apache-2.0 WITH LLVM-exception.
+* [Pyodide](https://github.com/pyodide/pyodide): CPython для WebAssembly, MPL-2.0;
+  CPython — лицензия PSF.

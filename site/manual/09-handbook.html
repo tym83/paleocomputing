@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handbook and Workbench — Paleocomputing handbook</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead { padding: 2rem 0 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  main { max-width: 44rem; }
+  main h2 { margin-top: 2.2rem; }
+  code { font-family: var(--f-mono); font-size: 0.85em; }
+  pre { background: var(--surface); border: 1px solid var(--rule); padding: 0.8rem; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+  nav.turn { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 2rem; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead"><p class="eyebrow"><a href="index.html">← Handbook</a></p></header>
+  <main>
+<h1>Handbook and Workbench</h1>
+<p>The application Handbook serves a manual inside the cluster. If you order it without any settings, it serves the book that you are reading.</p>
+<pre><code class="language-yaml">apiVersion: apps.cozystack.io/v1alpha1
+kind: Handbook
+metadata:
+  name: course
+spec:
+  title: Notes for the course
+  pages:
+    - name: first-week
+      title: The first week
+      body: |
+        Order an Ada Colors and do labs g1 to g3.
+</code></pre>
+<p>With <code>pages</code> it serves your own text instead, and with <code>image</code> a site that you have built into an image, in <code>/usr/share/nginx/html</code>.</p>
+<p>A Workbench orders two applications at once: an <a href="04-oberon-lab.html">Oberon Lab</a> and a Handbook next to it. <code>x8Lab: true</code> adds an <a href="03-x8-lab.html">X8 Lab</a>. Deleting the Workbench removes all of them.</p>
+  </main>
+  <nav class="turn"><a href="08-langpack.html">← Language Pack</a><span></span></nav>
+</div>
+</body>
+</html>

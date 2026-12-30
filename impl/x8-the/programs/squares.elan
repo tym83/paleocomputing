@@ -1,0 +1,92 @@
+" A program on the bare machine, without THE: the squares of 1 to 5 on the
+" console teleprinter. The processor cannot print. It prepares a start order in
+" core and wakes CHARON, the second processor, which fetches the characters by
+" itself, ten a second (EWD 149, 4.1).
+
+'begin' telex = 1, last = 5,
+    boot, next, wait, putn, putn1, putn2, putc, number, len, one, stoplink, order, code, buf, stack, b1
+
+m[24]:
+  goto(:boot)           " here the machine goes when the tape is in
+
+m[512]:
+boot:
+  b = :stack
+  ifoff(5)
+  a = :order            " device 1: AR0 the start order, AR1 and AR2 the counts
+  m[68] = a
+  a = 1
+  m[69] = a
+  a = 0
+  m[70] = a
+  m[71] = a
+
+next:
+  s = number
+  muls(number)          " s := s * number
+  a = s
+  subc(:putn)
+  a = 37                " the code of a new line
+  subc(:putc)
+  a = number
+  a + 1
+  number = a
+  a - (last + 1), z
+n,goto(:next)
+
+  s = len               " the code word: how many characters, and from where
+  lus(18)
+  s + (:buf - 1)
+  code = s
+  a = one
+  m[70] = a             " one start order is ready
+  afon(telex)
+wait:
+  ifa(0)                " the interrupt flags of the devices
+  a '*' b1, z           " CHARON sets the one of device 1 when it has finished
+y,goto(:wait)
+  gotor(stoplink)       " the dynamic stop: nothing goes on from here
+
+" putn(A): a number in decimal; the digits wait on the stack
+putn:
+  b + 1
+  m[b - 1] = b
+  s = a
+putn1:
+  a = 0
+  divas(10)             " s := s / 10, a := the remainder
+  mc = a
+u,s = s, z
+n,goto(:putn1)
+putn2:
+  a = mc[-1]
+  subc(:putc)
+  a = b
+u,a - m[b - 1], z
+n,goto(:putn2)
+  b - 1
+  gotor(mc[-1])
+
+" putc(A): a character into the buffer
+putc:
+  s = a
+  a = len
+  a + :buf
+  d = a
+  md = s
+  a = len
+  a + 1
+  len = a
+  gotor(mc[-1])
+
+number: +1
+len:    +0
+one:    '1 000 000'     " 1 in the count part of a word
+stoplink: '777 777'
+b1:     '200 000'       " the bit of device 1
+        +0              " the lock word, where CHARON reports
+order:  :order          " the next start order
+code:   +0
+buf:    'skip' 64
+stack:  'skip' 32
+'end'

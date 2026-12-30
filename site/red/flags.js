@@ -3,9 +3,9 @@
 // same way. The page and the build must agree, or a program compiled in the
 // browser would link against a runtime built differently.
 
-// clang and lld compiled to WebAssembly, from npm through jsDelivr
+// clang and lld compiled to WebAssembly, the npm package @yowasp/clang; where
+// the page takes it from is in clang-url.js
 export const CLANG_VERSION = '22.0.0-git20542-10';
-export const CLANG_URL = `https://cdn.jsdelivr.net/npm/@yowasp/clang@${CLANG_VERSION}/gen/bundle.js`;
 
 // wasm32-wasip1-threads: real threads on shared memory, one worker each.
 // setjmp/longjmp (the runtime's exceptions) become wasm exceptions; the legacy

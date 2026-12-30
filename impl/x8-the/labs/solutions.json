@@ -1,0 +1,16 @@
+{
+  "x1/look": {},
+  "x1/change": {"source": [["last = 5", "last = 12"]]},
+  "x1/break": {"source": [["  afon(telex)\n", ""]]},
+  "x2/look": {},
+  "x2/change": {"source": [["ncp = 8,", "ncp = 5,"]]},
+  "x2/break": {"source": [["ncp = 8,", "ncp = 4,"]]},
+  "x3/break": {"source": [["layerbreak = 0,", "layerbreak = 1,"]]},
+  "x4/change": {"source": [["slice = 5,", "slice = 1,"]]},
+  "x4/compare": {"source": [["slice = 5,", "slice = 50,"]]},
+  "x5/change": {"keys": [["pm2 12", "pm2 20"]]},
+  "x5/break": {"keys": [["12000 pm2 12\\n\n", ""]]},
+  "x6/look": {},
+  "x6/change": {"keys": [["40000 k kill 2", "40000 k kill 1"]]},
+  "x6/compare": {"keys": [["40000 k kill 2\\n\n", ""]]}
+}

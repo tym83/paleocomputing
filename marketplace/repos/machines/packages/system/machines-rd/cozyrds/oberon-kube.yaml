@@ -19,6 +19,7 @@ spec:
       kind: ExternalArtifact
       name: paleocomputing-machines-default-oberon-kube
       namespace: cozy-system
+    waitStrategy: legacy
   dashboard:
     singular: Oberon Kube
     plural: Oberon Kubes
@@ -26,10 +27,10 @@ spec:
     description: A Kube cluster of Oberon machines — Kubernetes written in Oberon, on Wirth's radio
     tags:
     - paleocomputing
-    - kubernetes
     - cluster
     - machine
-    - retrocomputing
+    - kubernetes
+    - kubevirt
     weight: 30
     keysOrder:
     - - apiVersion

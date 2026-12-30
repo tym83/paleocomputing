@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oberon studio — Paleocomputing</title>
+<meta name="description" content="Write a module in Oberon-07, compile it with Niklaus Wirth's compiler and run it on an emulator of his RISC5 processor, in the browser. Four code generators show what an array bounds check costs.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .sheet { max-width: 76rem; }
+  .masthead { padding: 2rem 0 1rem; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0 0 0.8rem; }
+  select, button, input { font-family: var(--f-mono); font-size: 0.82rem; padding: 0.45rem 0.8rem; border: 1px solid var(--rule);
+    background: var(--surface); color: var(--ink); max-width: 100%; }
+  button { cursor: pointer; }
+  button.go { background: var(--ink); color: var(--ground); border-color: var(--ink); padding-inline: 1.2rem; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  [role=tablist] button[aria-selected=true] { border-color: var(--ink); font-weight: 600; }
+  [role=tablist] button.done::before { content: '✓ '; color: var(--blue); }
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 56rem) { .panes { grid-template-columns: 1fr; } }
+  textarea, #out { width: 100%; font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.5;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--rule); padding: 0.7rem; }
+  textarea { height: 32rem; resize: vertical; white-space: pre; tab-size: 3; }
+  #out { height: 32rem; overflow: auto; margin: 0; white-space: pre-wrap; }
+  @media (max-width: 56rem) { textarea { height: 22rem; } #out { height: 14rem; } }
+  #command { flex: 1 1 14rem; }
+  #status, #count { font-family: var(--f-mono); font-size: 0.75rem; color: var(--grey); }
+  #task { margin: 0.4rem 0 0.8rem; }
+  #verdict { min-height: 1.7em; margin: 0.8rem 0; }
+  #verdict.done { color: var(--blue); }
+  #verdict.not { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <p class="eyebrow"><a href="../">← Paleocomputing</a></p>
+    <h1>Oberon studio</h1>
+    <p>Wirth's compiler translates the module and the RISC5 processor runs it, both in this browser.</p>
+  </header>
+  <div class="bar">
+    <label for="pick">Program</label> <select id="pick"></select>
+    <span id="count"></span>
+  </div>
+  <div class="bar" role="tablist" aria-label="Task" id="tabs"></div>
+  <p id="task"></p>
+  <div class="bar"><label for="config">Compiler</label> <select id="config"></select></div>
+  <div class="bar">
+    <label for="command">Command</label> <input id="command" spellcheck="false" autocapitalize="off" autocomplete="off">
+    <button id="run" class="go">Run</button>
+    <button id="code">Machine code</button>
+    <button id="stop" disabled>Stop</button>
+    <button id="reset">Start over</button>
+    <span id="status" role="status"></span>
+  </div>
+  <p id="verdict" aria-live="polite"></p>
+  <div class="panes">
+    <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Module"></textarea>
+    <pre id="out" tabindex="0" aria-label="Output"></pre>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

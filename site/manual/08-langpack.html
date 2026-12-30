@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Language Pack — Paleocomputing handbook</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead { padding: 2rem 0 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  main { max-width: 44rem; }
+  main h2 { margin-top: 2.2rem; }
+  code { font-family: var(--f-mono); font-size: 0.85em; }
+  pre { background: var(--surface); border: 1px solid var(--rule); padding: 0.8rem; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+  nav.turn { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 2rem; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead"><p class="eyebrow"><a href="index.html">← Handbook</a></p></header>
+  <main>
+<h1>Language Pack</h1>
+<p>A Language Pack runs a program once, as a job, and leaves the output in the log. Nothing runs before or after. The image decides the language.</p>
+<h2>Oberon</h2>
+<pre><code class="language-yaml">apiVersion: apps.cozystack.io/v1alpha1
+kind: LangPack
+metadata:
+  name: hello
+spec:
+  language: Oberon
+  program:
+    - path: Hello.Mod
+      content: |
+        MODULE Hello;
+          IMPORT Texts, Oberon;
+          VAR W: Texts.Writer;
+          PROCEDURE World*;
+          BEGIN Texts.WriteString(W, &quot;hello, RISC5&quot;); Texts.WriteLn(W);
+            Texts.Append(Oberon.Log, W.buf)
+          END World;
+        BEGIN Texts.OpenWriter(W)
+        END Hello.
+  args: [&quot;Hello.Mod&quot;, &quot;--&quot;, &quot;Hello.World&quot;]
+</code></pre>
+<p>Read the result with <code>kubectl -n tenant-example logs job/langpack-hello</code>.</p>
+<h2>RED, GREEN, BLUE and YELLOW</h2>
+<p>Set <code>image</code> to the image <code>ada-colors-run</code> of the same release, <code>ghcr.io/tym83/paleocomputing/ada-colors-run</code>. The extension of the file chooses the compiler: <code>.red</code>, <code>.grn</code>, <code>.blu</code> or <code>.yel</code>.</p>
+<p>A program with an error makes the job fail, and the log has the message of the compiler with the number of the line. To try the languages without a job, take <a href="01-ada-colors.html">Ada Colors</a> or <a href="02-oberon-studio.html">Oberon Studio</a>.</p>
+  </main>
+  <nav class="turn"><a href="07-x8-vm.html">← X8 VM</a><span></span><a href="09-handbook.html">Handbook and Workbench →</a></nav>
+</div>
+</body>
+</html>

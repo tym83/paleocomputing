@@ -43,6 +43,12 @@ data:
         server_name localhost;
         root /usr/share/nginx/html;
         index index.html;
+        {{- if not .Values.pages }}
+        # The handbook of the catalog is one directory of the image of the labs.
+        absolute_redirect off;
+        location = / { return 302 /manual/; }
+        location = /index.html { return 302 /manual/; }
+        {{- end }}
       }
     }
 {{- end }}

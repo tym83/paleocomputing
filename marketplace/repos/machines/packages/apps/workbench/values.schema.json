@@ -6,6 +6,8 @@
   "properties": {
     "machine": { "type": "boolean" },
     "manual":  { "type": "boolean" },
+    "x8Lab":   { "type": "boolean" },
+    "x8LabHost":  { "type": "string" },
     "host":       { "type": "string" },
     "manualHost": { "type": "string" },
     "ingressClassName": { "type": "string" },

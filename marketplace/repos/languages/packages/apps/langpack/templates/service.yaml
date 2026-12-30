@@ -14,6 +14,7 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - {{- include "langpack.container" . | nindent 10 }}
       volumes: {{- include "langpack.volumes" . | nindent 8 }}

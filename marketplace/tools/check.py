@@ -302,9 +302,60 @@ def check_handbook() -> None:
         report('<a href="p1.html">' in cm["data"]["index.html"],
                "the table of contents links to the page")
 
-    # Mutation: a handbook without a source, neither image nor pages.
-    bad = run(["helm", "template", "h", str(chart)])
-    report(bad.returncode != 0, "mutation: a handbook without a source is rejected")
+    # Without a source the order used to fail; now it is the handbook of the catalog.
+    r = run(["helm", "template", "h", str(chart)])
+    docs = [d for d in yaml.safe_load_all(r.stdout) if isinstance(d, dict)] if r.returncode == 0 else []
+    web = next((d for d in docs if d["kind"] == "Deployment"), None)
+    conf = next((d["data"]["nginx.conf"] for d in docs if d["kind"] == "ConfigMap"), "")
+    report(web is not None and "/labs-web:" in web["spec"]["template"]["spec"]["containers"][0]["image"]
+           and "return 302 /manual/;" in conf,
+           "without pages and an image it serves the handbook of the catalog")
+    r = run([sys.executable, "tools/mkmanual.py", "--check"], cwd=ROOT.parent / "impl")
+    report(r.returncode == 0, "a chapter for every application, with values the schemas know"
+           + ("" if r.returncode == 0 else f": {(r.stdout + r.stderr).strip()}"))
+
+
+# ─── 5a. The browser labs ───────────────────────────────────────────────────
+LABS = {"ada-colors": "languages", "oberon-studio": "languages", "x8-lab": "machines"}
+
+
+def lab_page(chart: pathlib.Path, *sets: str) -> str | None:
+    """Where / leads, as a path of the site; None if the chart refuses the values."""
+    r = run(["helm", "template", "t", str(chart), *[a for s in sets for a in ("--set", s)]])
+    m = re.search(r'return 302 "([^"]+)";', r.stdout)
+    return m.group(1) if r.returncode == 0 and m else None
+
+
+def lab_page_problem(url: str) -> str | None:
+    """The page of the image has to exist: the paths of deploy/Containerfile.labs."""
+    path = re.sub(r"[?#].*", "", url).lstrip("/")
+    top, rest = path.split("/", 1)
+    base = {"red": "site/red", "studio": "site/studio", "x8": "impl/x8-the/web"}.get(top)
+    if base is None or not (ROOT.parent / base / (rest or "index.html")).is_file():
+        return f"{url} is not in the image"
+    return None
+
+
+def check_labs() -> None:
+    print("\nBrowser labs")
+    charts = {n: ROOT / "repos" / r / "packages/apps" / n for n, r in LABS.items()}
+    first = charts["ada-colors"]
+    files = sorted(p.name for p in (first / "templates").iterdir())
+    report(all(sorted(p.name for p in (c / "templates").iterdir()) == files and
+               all((c / "templates" / f).read_bytes() == (first / "templates" / f).read_bytes() for f in files)
+               for c in charts.values()), "the three charts share their templates byte for byte")
+    for name, chart in charts.items():
+        starts = json.loads((chart / "values.schema.json").read_text(encoding="utf-8"))["properties"]["start"]["enum"]
+        urls = {s: lab_page(chart, f"start={s}") for s in starts}
+        bad = [str(u and lab_page_problem(u) or "no page") for u in urls.values() if not u or lab_page_problem(u)]
+        report(not bad, f"{name}: every start opens a page of the image ({', '.join(starts)})" + (f": {'; '.join(bad)}" if bad else ""))
+    r = run(["helm", "template", "t", str(first), "--set", "host=a.example.org", "--set", "clusterIssuer=le"])
+    ing = next((d for d in yaml.safe_load_all(r.stdout) if isinstance(d, dict) and d["kind"] == "Ingress"), {})
+    report(bool(ing) and ing["spec"]["tls"][0]["hosts"] == ["a.example.org"], "an issuer gives the host a certificate")
+    report("Cross-Origin-Embedder-Policy require-corp" in r.stdout and "Cross-Origin-Opener-Policy same-origin" in r.stdout,
+           "the pages are cross-origin isolated: without it the tasks of the Adas have no shared memory")
+    report(lab_page(first, "start=nonsense") is None, "negative control: an unknown start is rejected")
+    report(lab_page_problem("/red/no-such-page.html") is not None, "negative control: a page missing from the image is recognized")
 
 
 # ─── 6. Images: collisions with the platform ────────────────────────────────
@@ -1148,6 +1199,86 @@ def check_fill_not_blocking() -> None:
            "negative control: a fill hook next to a machine is recognized")
 
 
+# What an application is: the tags that tell machines, languages and operating
+# systems apart in the one category of the catalog.
+KIND_TAGS = {"machine", "language", "operating-system", "network", "cluster", "documentation", "environment"}
+
+
+def app_entries() -> list[tuple[str, pathlib.Path, dict]]:
+    """(component, chart, generated definition) of every catalog application."""
+    out = []
+    for rd in sorted(ROOT.glob("repos/*/packages/system/*-rd")):
+        spec = yaml.safe_load((rd / "appdefs.yaml").read_text(encoding="utf-8"))
+        for app in spec["apps"]:
+            doc = yaml.safe_load((rd / "cozyrds" / f"{app['component']}.yaml").read_text(encoding="utf-8"))
+            out.append((app["component"], rd.parents[1] / app["chartPath"], doc))
+    return out
+
+
+def example(chart: pathlib.Path) -> list[str]:
+    """Values a chart cannot be rendered without, and those that turn on its optional pods."""
+    return {"handbook": ["--set-json", 'pages=[{"name":"p","title":"P","body":"t"}]'],
+            "oberon-lab": ["--set", "runner=true"]}.get(chart.name, [])
+
+
+def waits_for_its_releases(kinds: set[str], doc: dict) -> bool:
+    return "HelmRelease" in kinds and doc["spec"]["release"].get("waitStrategy") != "legacy"
+
+
+def not_restricted(docs: list[dict]) -> list[str]:
+    """Pods that the restricted Pod Security standard would refuse."""
+    bad = []
+    for d in docs:
+        if d.get("kind") not in ("Deployment", "Job", "StatefulSet"):
+            continue
+        spec = d["spec"]["template"]["spec"]
+        pod = spec.get("securityContext") or {}
+        for c in spec.get("initContainers", []) + spec["containers"]:
+            own = c.get("securityContext") or {}
+            where = f"{d['metadata']['name']}/{c['name']}"
+            if not own.get("runAsNonRoot", pod.get("runAsNonRoot")):
+                bad.append(f"{where}: runAsNonRoot")
+            if (own.get("seccompProfile") or pod.get("seccompProfile") or {}).get("type") != "RuntimeDefault":
+                bad.append(f"{where}: seccompProfile")
+            if own.get("allowPrivilegeEscalation") is not False:
+                bad.append(f"{where}: allowPrivilegeEscalation")
+            if "ALL" not in (own.get("capabilities") or {}).get("drop", []):
+                bad.append(f"{where}: capabilities")
+    return bad
+
+
+def check_applications() -> None:
+    """What every application of the catalog has to have."""
+    print("\nEvery application")
+    entries = app_entries()
+    for name, chart, doc in entries:
+        r = run(["helm", "template", "t", str(chart), "--namespace", "ns", *example(chart)])
+        docs = [d for d in yaml.safe_load_all(r.stdout) if isinstance(d, dict)] if r.returncode == 0 else []
+        kinds = {d["kind"] for d in docs}
+        report(bool(docs) and not waits_for_its_releases(kinds, doc),
+               f"{name}: " + ("does not wait for the releases it makes" if "HelmRelease" in kinds else "makes no releases")
+               + ("" if docs else f": {r.stderr.strip()}"))
+        bad = not_restricted(docs)
+        report(not bad, f"{name}: its pods pass the restricted Pod Security standard" + (f": {'; '.join(bad)}" if bad else ""))
+        dash = doc["spec"]["dashboard"]
+        report(dash["category"] == "Paleocomputing" and "paleocomputing" in dash["tags"]
+               and bool(KIND_TAGS & set(dash["tags"])),
+               f"{name}: category Paleocomputing, kind told by tags ({', '.join(sorted(KIND_TAGS & set(dash['tags'])))})")
+    # The names are cluster-wide: other catalogs share them.
+    for field in ("kind", "plural", "singular"):
+        values = [doc["spec"]["application"][field] for _, _, doc in entries]
+        report(len(values) == len(set(values)), f"{field} is unique across the repositories")
+    # Negative controls.
+    _, _, doc = next(e for e in entries if e[0] == "workbench")
+    broken = copy.deepcopy(doc)
+    del broken["spec"]["release"]["waitStrategy"]
+    report(waits_for_its_releases({"HelmRelease"}, broken),
+           "negative control: a workbench without waitStrategy: legacy is recognized")
+    report(bool(not_restricted([{"kind": "Job", "metadata": {"name": "j"}, "spec": {"template": {"spec": {
+        "containers": [{"name": "c", "image": "i"}]}}}}])),
+        "negative control: a pod without a security context is recognized")
+
+
 def main() -> None:
     print("Checks of the \"Forgotten Systems\" catalog")
     check_index()
@@ -1156,11 +1287,13 @@ def main() -> None:
     check_metaapp()
     check_kube()
     check_handbook()
+    check_labs()
     check_images()
     check_langpack()
     check_schema_roots()
     check_nginx_workers()
     check_components_declared_twice()
+    check_applications()
     check_no_volume_upgrade_hooks()
     check_apiserver_egress()
     check_platform_launcher()

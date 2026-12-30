@@ -1,0 +1,33 @@
+##
+## @section What opens first
+##
+
+## @param {string} start=labs - `labs` opens the exercises, `editor` a program of your own.
+## @x-cozystack-options {enum: [labs, editor]}
+start: labs
+
+## @param {string} language=red - The language of the first exercise or example.
+## @x-cozystack-options {enum: [red, green, blue, yellow]}
+language: red
+
+##
+## @section How it is exposed
+##
+
+## @param {string} [host] - External host name. Empty means no ingress is created.
+## Browsers give the page shared memory, which the tasks of these languages need,
+## only over https or on localhost: with a host, set an issuer too.
+host: ""
+
+## @param {string} [ingressClassName] - Ingress class. Empty means the cluster default.
+ingressClassName: ""
+
+## @param {string} [clusterIssuer] - cert-manager ClusterIssuer for the certificate
+## of the host, for example letsencrypt-prod. Empty means plain http.
+clusterIssuer: ""
+
+## @param {int} replicas=1 - Number of replicas.
+replicas: 1
+
+## @param {string} image - Image with the pages, the compilers and the machines.
+image: ghcr.io/tym83/paleocomputing/labs-web:dev

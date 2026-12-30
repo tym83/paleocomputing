@@ -1,0 +1,12 @@
+apiVersion: v2
+name: oberon-studio
+description: "Oberon-07 in the browser: Wirth's compiler, his RISC5 processor, four ways to check an array bound, a language model and labs"
+icon: /logos/oberon-studio.svg
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+# Read by templates/: what opens at / for each value of `start`, and the page of the probes.
+annotations:
+  paleocomputing.io/page-labs: /studio/
+  paleocomputing.io/page-editor: "/studio/#own"
+  paleocomputing.io/probe: /studio/

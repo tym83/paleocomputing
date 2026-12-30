@@ -65,6 +65,12 @@ def build(repo: pathlib.Path) -> dict[str, str]:
                                               app["component"]),
                         "namespace": spec["artifactNamespace"],
                     },
+                    # Helm's legacy strategy waits for workloads and not for
+                    # HelmReleases. The default one waits for both, and then a
+                    # few orders of such an application at a time hold every
+                    # worker of helm-controller, while the releases they wait
+                    # for never start: the whole shard stops for everybody.
+                    **({"waitStrategy": "legacy"} if app.get("makesReleases") else {}),
                 },
                 "dashboard": dash,
             },

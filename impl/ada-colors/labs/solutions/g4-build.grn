@@ -1,0 +1,40 @@
+-- Lab G4. Generics (RM79 12). An instance has a name and is made by a
+-- declaration with new; what the body needs beyond assignment is listed among
+-- the generic parameters. In RED the same thing happens at the call.
+generic (type ELEM)
+procedure EXCHANGE(A, B : in out ELEM) is
+   T : ELEM;
+begin
+   T := A;
+   A := B;
+   B := T;
+end EXCHANGE;
+
+generic (type ELEM; function ABOVE(X, Y : ELEM) return BOOLEAN)
+function BIGGER(A, B : ELEM) return ELEM is
+begin
+   if ABOVE(A, B) then
+      return A;
+   end if;
+   return B;
+end BIGGER;
+
+restricted(EXCHANGE, BIGGER, TEXT_IO) procedure GENERICS_LAB is
+   use TEXT_IO;
+   procedure SWAP is new EXCHANGE(INTEGER);
+   procedure SWAP is new EXCHANGE(CHARACTER);
+   function GREATER(X, Y : INTEGER) return BOOLEAN is
+   begin
+      return X > Y;
+   end GREATER;
+   function MAX is new BIGGER(INTEGER, GREATER);
+   I : INTEGER := 1978;
+   J : INTEGER := 1979;
+   C : CHARACTER := "G";
+   D : CHARACTER := "R";
+begin
+   SWAP(I, J);
+   SWAP(C, D);
+   PUT("swapped:"); PUT(I); PUT(J); PUT(" "); PUT(C); PUT(D); PUT(NEWLINE);
+   PUT("bigger"); PUT(MAX(3, 7)); PUT(NEWLINE);
+end GENERICS_LAB;

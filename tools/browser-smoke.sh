@@ -35,6 +35,9 @@ dom() {
     --user-data-dir="$prof" --timeout=12000 --dump-dom "http://127.0.0.1:$port/$1" 2>/dev/null || true
 }
 
+# The marks are searched with a here-string: in a pipe, grep -q leaves at the first
+# match, printf dies of SIGPIPE, and pipefail turns a mark that was found into a
+# missing one as soon as the page is larger than the pipe.
 bad=0
 say() { if [ "$1" = ok ]; then echo "  ✅ $2"; else echo "  ❌ $2"; bad=1; fi; }
 
@@ -46,7 +49,7 @@ labs=$(python3 -c "import re,sys;print(len(re.findall(r'^  id: \d+', open(sys.ar
 for page in "oberon/run.html" "oberon/checks.html" "oberon/embed.html" \
             "oberon/lab.html" "oberon/lab.html?lang=ru"; do
   out=$(dom "$page")
-  if printf '%s' "$out" | grep -q 'data-script-ok="1"'; then
+  if grep -q 'data-script-ok="1"' <<<"$out"; then
     say ok "$page: page script ran to the end"
   else
     say no "$page: page script did not run"
@@ -65,10 +68,13 @@ print(len(re.findall('<option', m.group(1))) if m else 0)")
 done
 
 # The X8: the page boots THE at full speed; the console must reach pm2's question.
-out=$(dom "x8/index.html?autostart=1&speed=0")
-printf '%s' "$out" | grep -q 'data-script-ok="1"' && say ok "x8/index.html: page script ran to the end" \
-  || say no "x8/index.html: page script did not run"
-printf '%s' "$out" | grep -q 'how many squares' && say ok "x8/index.html: THE booted and pm2 asks its question" \
+# The machine starts after the page has loaded, and that is when --dump-dom takes the
+# page, so this one is watched over the DevTools protocol. The question is looked for
+# on the console: the text of the page quotes it too.
+console=$(node "$(dirname "$0")/../impl/ada-colors/web/results.mjs" "$chrome" \
+  "http://127.0.0.1:$port/x8/index.html?autostart=1&speed=0" 60000 \
+  "(t => document.body.dataset.scriptOk === '1' && t.includes('how many squares') ? t : '')((document.getElementById('console') || {}).textContent || '')" || true)
+grep -q 'how many squares' <<<"$console" && say ok "x8/index.html: THE booted and pm2 asks its question" \
   || say no "x8/index.html: no question from pm2 on the console"
 
 exit $bad

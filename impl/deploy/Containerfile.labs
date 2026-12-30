@@ -1,0 +1,45 @@
+# The browser labs of the catalog: the four Adas (red/), the Oberon studio
+# (studio/), the X8 with THE (x8/) and the handbook (manual/). One image for the
+# applications ada-colors, oberon-studio, x8-lab and handbook: the charts decide
+# which page opens first.
+#
+# Everything the pages execute is in the repository, built and compared by CI
+# (impl/ada-colors/web/build.mjs --check, impl/studio/build.sh --check, the job
+# web of x8-the.yml). The image adds what GitHub Pages takes from jsDelivr, clang
+# and Python, so that it works in a cluster without a way out.
+#
+# The build context is the root of the repository:
+#   docker build -t labs-web -f impl/deploy/Containerfile.labs .
+FROM --platform=$BUILDPLATFORM docker.io/library/node:22-bookworm-slim AS pages
+WORKDIR /src
+COPY impl/deploy/labs/package.json impl/deploy/labs/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY site/style.css ./html/
+COPY site/red/ ./html/red/
+COPY site/studio/ ./html/studio/
+COPY site/manual/ ./html/manual/
+COPY impl/x8-the/web/ ./html/x8/
+COPY LICENSE THIRD-PARTY.md ./html/
+# The versions here and in the pages have to be the same.
+RUN set -eu; \
+    clang=$(node -p "require('./node_modules/@yowasp/clang/package.json').version"); \
+    python=$(node -p "require('./node_modules/pyodide/package.json').version"); \
+    grep -q "CLANG_VERSION = '$clang'" html/red/flags.js; \
+    grep -q "pyodide@$python/" html/x8/pyodide-url.js; \
+    rm html/x8/build.sh; \
+    cp -R node_modules/@yowasp/clang/gen html/red/clang; \
+    mkdir html/x8/pyodide; \
+    cd node_modules/pyodide; \
+    cp pyodide.js pyodide.asm.js pyodide.asm.wasm python_stdlib.zip pyodide-lock.json /src/html/x8/pyodide/; \
+    cd /src; \
+    echo "export const CLANG_URL = new URL('./clang/bundle.js', import.meta.url).href;" > html/red/clang-url.js; \
+    echo "self.PYODIDE_URL = './pyodide/';" > html/x8/pyodide-url.js; \
+    echo '<!doctype html><title>Paleocomputing</title><meta http-equiv="refresh" content="0; url=manual/"><a href="manual/">Handbook</a>' > html/index.html; \
+    find html -type f -size +64k ! -name '*.zip' -exec gzip -9 -k {} +
+
+FROM docker.io/nginxinc/nginx-unprivileged:1.29-alpine
+COPY --from=pages /src/html/ /usr/share/nginx/html/
+# clang is 100 MB: compressing it for every reader took a pod with a small limit a
+# minute. The charts bring their own nginx.conf; this one is for docker run.
+COPY impl/deploy/labs/labs.conf /etc/nginx/conf.d/labs.conf
+EXPOSE 8080

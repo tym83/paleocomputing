@@ -1,5 +1,7 @@
 # Оберон в обычном QEMU
 
+[Все способы установить Paleocomputing](../INSTALL.ru.md)
+
 *English: [GUIDE.md](GUIDE.md)*
 
 `qemu-system-risc5` — наша собственная цель QEMU для машины RISC5 Вирта. В

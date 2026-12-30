@@ -2,6 +2,13 @@
 #
 # Application schemas are not copied here: the generator takes them directly
 # from the values.schema.json of the corresponding chart.
+#
+# The category is one for the whole catalog; the kind of thing is told by tags:
+# machine, language, operating-system, and for what is neither: network,
+# cluster, documentation, environment.
+#
+# makesReleases marks an application that renders HelmRelease objects: its
+# definition gets waitStrategy: legacy (see tools/gen-appdefs.py).
 packageSource: paleocomputing.machines
 variant: default
 artifactNamespace: cozy-system
@@ -19,7 +26,7 @@ apps:
       category: Paleocomputing
       description: Oberon on Wirth's own Verilog, in the browser — thirteen labs and a handbook
       icon: logos/oberon-lab.svg
-      tags: [paleocomputing, education, emulation, retrocomputing, machine]
+      tags: [paleocomputing, machine, operating-system, lab, education, emulation]
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "web"], ["spec", "replicas"], ["spec", "host"], ["spec", "runner"], ["spec", "task"], ["spec", "patch"]]
 
   - component: oberon-air
@@ -34,7 +41,7 @@ apps:
       category: Paleocomputing
       description: The air between Oberon machines — Wirth's radio network, so machines can talk over Net
       icon: logos/oberon-air.svg
-      tags: [paleocomputing, networking, emulation, retrocomputing]
+      tags: [paleocomputing, network, machine, emulation]
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "image"]]
 
   - component: handbook
@@ -58,6 +65,7 @@ apps:
     plural: workbenches
     singular: workbench
     prefix: workbench-
+    makesReleases: true
     dashboard:
       singular: Workbench
       plural: Workbenches
@@ -66,7 +74,7 @@ apps:
       icon: logos/workbench.svg
       tags: [paleocomputing, environment, meta, education]
       weight: 10
-      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "machine"], ["spec", "manual"], ["spec", "host"], ["spec", "manualHost"]]
+      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "machine"], ["spec", "manual"], ["spec", "x8Lab"], ["spec", "host"], ["spec", "manualHost"]]
 
   # The RISC5 machine as a VM. It differs from the lab fundamentally:
   # there it is a browser and a circuit simulation, here a real virtual machine
@@ -83,7 +91,7 @@ apps:
       category: Paleocomputing
       description: Wirth's RISC5 as a real virtual machine, an architecture KubeVirt does not have
       icon: logos/oberon-vm.svg
-      tags: [paleocomputing, machine, kubevirt, architecture, retrocomputing]
+      tags: [paleocomputing, machine, operating-system, kubevirt, architecture]
       weight: 20
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "memory"], ["spec", "running"], ["spec", "hardware"], ["spec", "storageClass"], ["spec", "storage"]]
 
@@ -99,7 +107,7 @@ apps:
       category: Paleocomputing
       description: Dijkstra's THE multiprogramming system on the Electrologica X8 (1968), with Kubernetes on semaphores
       icon: logos/x8-vm.svg
-      tags: [paleocomputing, machine, kubevirt, architecture, retrocomputing]
+      tags: [paleocomputing, machine, operating-system, kubevirt, architecture]
       weight: 21
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "memory"], ["spec", "running"], ["spec", "commands"], ["spec", "storageClass"], ["spec", "storage"]]
 
@@ -111,12 +119,29 @@ apps:
     plural: oberonkubes
     singular: oberonkube
     prefix: oberon-kube-
+    makesReleases: true
     dashboard:
       singular: Oberon Kube
       plural: Oberon Kubes
       category: Paleocomputing
       description: A Kube cluster of Oberon machines — Kubernetes written in Oberon, on Wirth's radio
       icon: logos/oberon-kube.svg
-      tags: [paleocomputing, kubernetes, cluster, machine, retrocomputing]
+      tags: [paleocomputing, cluster, machine, kubernetes, kubevirt]
       weight: 30
       keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "nodes"], ["spec", "cluster"], ["spec", "key"], ["spec", "deployments"], ["spec", "memory"], ["spec", "storageClass"]]
+
+  - component: x8-lab
+    chartPath: apps/x8-lab
+    kind: X8Lab
+    plural: x8labs
+    singular: x8lab
+    prefix: x8-lab-
+    dashboard:
+      singular: X8 Lab
+      plural: X8 Labs
+      category: Paleocomputing
+      description: "Change Dijkstra's THE (1968), assemble it and run it on the Electrologica X8, in the browser"
+      icon: logos/x8-lab.svg
+      tags: [paleocomputing, machine, operating-system, education]
+      weight: 22
+      keysOrder: [["apiVersion"], ["kind"], ["metadata"], ["metadata", "name"], ["spec", "start"], ["spec", "host"], ["spec", "ingressClassName"], ["spec", "clusterIssuer"], ["spec", "replicas"], ["spec", "image"]]

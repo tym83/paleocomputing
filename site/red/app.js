@@ -7,7 +7,7 @@ const T = RU ? {
   standfirst: 'Четыре проекта конкурса языков Пентагона: RED и GREEN, финалисты 1979 года, и BLUE и YELLOW, выбывшие после первого этапа в 1978-м. Программа переводится в C транслятором, написанным на её же языке, компилируется clang и выполняется здесь же, по потоку на каждую задачу. Ничего не уходит со страницы.',
   run: 'Запустить', stdin: 'Стандартный ввод', how: 'Как это устроено',
   how1: 'redc, greenc, bluec и yellowc, трансляторы, написанные на RED, GREEN, BLUE и YELLOW, собраны в WebAssembly из тех же семян на C, от которых раскручивается репозиторий. Они переводят исходник в C; перед программой на YELLOW ставится стандартная прелюдия, как и в Linux. clang и lld, тоже собранные в WebAssembly, делают из этого C программу для wasm32 с потоками. Рантайм — тот же файл на C, что и в Linux: он передаёт процессор от задачи к задаче по правилам RED на виртуальных часах, поэтому вывод здесь совпадает с запуском на обычной машине байт в байт.',
-  how2: 'Первый запуск скачивает компилятор C, около 20 МБ, с jsDelivr; потом браузер держит его у себя.',
+  how2: 'Первый запуск скачивает компилятор C, около 20 МБ; потом браузер держит его у себя.',
   repo: 'Исходники, лабораторные и статья', home: '← Палеокомпьютинг',
   translate: 'перевод в C…', compile: 'компиляция C…', running: 'выполнение…',
   download: 'загрузка компилятора C', done: 'готово', exit: 'код выхода',
@@ -15,7 +15,7 @@ const T = RU ? {
 } : {
   translate: 'translating to C…', compile: 'compiling C…', running: 'running…',
   download: 'downloading the C compiler', done: 'done', exit: 'exit code',
-  noIso: 'The browser gave no shared memory (the page must be cross-origin isolated). Reload the page; if that does not help, open it in a current Chrome, Firefox or Safari.',
+  noIso: 'The browser gave no shared memory (the page must be cross-origin isolated). Open the page over https or on localhost, in a current Chrome, Firefox or Safari, and reload it once.',
 };
 if (RU) {
   document.documentElement.lang = 'ru';
@@ -46,6 +46,10 @@ const load = () => {
   if (e.input) $('stdin').closest('details').open = true;
 };
 pick.onchange = load;
+// ?open=green: start with the first example of that language
+const OPEN = new URLSearchParams(location.search).get('open');
+const first = EXAMPLES.findIndex((e) => e.lang === OPEN);
+if (first > 0) pick.value = first;
 load();
 
 function show(fd, s) {

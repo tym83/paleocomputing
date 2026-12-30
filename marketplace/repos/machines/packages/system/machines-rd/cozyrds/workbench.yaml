@@ -10,7 +10,7 @@ spec:
     kind: Workbench
     plural: workbenches
     singular: workbench
-    openAPISchema: '{"$schema":"http://json-schema.org/draft-07/schema#","title":"workbench","type":"object","$comment":"The schema root is intentionally NOT closed: cozystack-engine injects its own keys (_cluster, _namespace) into the values of every tenant application, and with additionalProperties:false Helm rejects the values entirely, so the application does not deploy. No platform chart closes its root. Nested objects are closed: the engine puts nothing there.","properties":{"machine":{"type":"boolean"},"manual":{"type":"boolean"},"host":{"type":"string"},"manualHost":{"type":"string"},"ingressClassName":{"type":"string"},"artifactPrefix":{"type":"string","minLength":1},"artifactNamespace":{"type":"string","minLength":1},"manualSource":{"type":"object","additionalProperties":false,"required":["title","image"],"properties":{"title":{"type":"string","minLength":1},"image":{"type":"string"}}}}}'
+    openAPISchema: '{"$schema":"http://json-schema.org/draft-07/schema#","title":"workbench","type":"object","$comment":"The schema root is intentionally NOT closed: cozystack-engine injects its own keys (_cluster, _namespace) into the values of every tenant application, and with additionalProperties:false Helm rejects the values entirely, so the application does not deploy. No platform chart closes its root. Nested objects are closed: the engine puts nothing there.","properties":{"machine":{"type":"boolean"},"manual":{"type":"boolean"},"x8Lab":{"type":"boolean"},"x8LabHost":{"type":"string"},"host":{"type":"string"},"manualHost":{"type":"string"},"ingressClassName":{"type":"string"},"artifactPrefix":{"type":"string","minLength":1},"artifactNamespace":{"type":"string","minLength":1},"manualSource":{"type":"object","additionalProperties":false,"required":["title","image"],"properties":{"title":{"type":"string","minLength":1},"image":{"type":"string"}}}}}'
   release:
     prefix: workbench-
     labels:
@@ -19,6 +19,7 @@ spec:
       kind: ExternalArtifact
       name: paleocomputing-machines-default-workbench
       namespace: cozy-system
+    waitStrategy: legacy
   dashboard:
     singular: Workbench
     plural: Workbenches
@@ -40,6 +41,8 @@ spec:
       - machine
     - - spec
       - manual
+    - - spec
+      - x8Lab
     - - spec
       - host
     - - spec

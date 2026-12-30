@@ -65,6 +65,22 @@ jobs:
         run: python3 tools/mkbook.py
         working-directory: impl
 
+      # The handbook of the catalog: a chapter for every application, orders that
+      # the schemas accept, and pages that are what the Markdown gives.
+      - name: Handbook of the catalog
+        run: pip install --quiet pyyaml && python3 tools/mkmanual.py --check
+        working-directory: impl
+
+      # INSTALL.md prints one version everywhere, not older than the last release.
+      - name: Versions in INSTALL.md
+        run: python3 tools/check-install.py
+
+      # The Oberon studio: the unchanged program of a lab does not pass its check,
+      # the solution does, on the compilers that the page loads.
+      - name: Oberon studio
+        run: node test.mjs
+        working-directory: impl/studio
+
       # Page markup: what the script looks for is actually there. Breakages of this
       # kind are not shown by the browser as errors; the page simply stops
       # responding.
@@ -88,6 +104,36 @@ jobs:
       # the site copy, only inside one directory.
       - name: Built output matches the repository
         run: git diff --exit-code -- impl/web/book
+
+  # The image of the browser labs: it builds, and the page it opens is in it.
+  labs-image:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+        with:
+          install: true
+      - name: Build
+        run: docker build --load -t labs-web -f impl/deploy/Containerfile.labs .
+      - name: The pages answer
+        run: |
+          set -euo pipefail
+          docker run -d --name labs -p 8080:8080 labs-web
+          for _ in $(seq 20); do curl -so /dev/null http://localhost:8080/ && break; sleep 1; done
+          for f in red/labs.html red/clang/bundle.js studio/ studio/norebo.wasm x8/lab.html x8/pyodide/pyodide.asm.wasm manual/; do
+            curl -fsS -o /dev/null "http://localhost:8080/$f" && echo "  ✅ $f"
+          done
+
+  # The files of the studio come from Wirth's sources: the compilers are rebuilt
+  # to their fixed point and must match the repository.
+  studio-build:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The studio is what its sources give
+        run: docker run --rm -v "$PWD:/w" -w /w docker.io/emscripten/emsdk:3.1.74 impl/studio/build.sh --check
 
   # A quarter of an hour: nine labs, each on its own Oberon boot.
   # A lab whose check is always green or always red is

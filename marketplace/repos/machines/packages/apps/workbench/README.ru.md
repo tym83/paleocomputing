@@ -36,6 +36,7 @@ paleocomputing-machines-default-handbook
 | параметр | по умолчанию | что делает |
 |---|---|---|
 | `machine` | `true` | машина с лабораторными |
-| `manual` | `true` | методичка рядом |
+| `manual` | `true` | справочник рядом: справочник каталога или ваш образ из `manualSource.image` |
+| `x8Lab` / `x8LabHost` | `false` / `""` | THE Дейкстры на X8 в браузере и внешнее имя для неё |
 | `host` / `manualHost` | `""` | внешние имена частей |
 | `artifactPrefix` | `paleocomputing-machines-default` | начало имён артефактов |
