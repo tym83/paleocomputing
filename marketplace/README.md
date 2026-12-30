@@ -12,6 +12,9 @@ The catalog follows the `cozymarketplace` design from `cozystack/community`
 (`design-proposals/cozymarketplace` and `-supplementary`). Nothing is invented
 on top: everything here maps onto mechanics that are already written.
 
+How to install it is in [INSTALL.md](../INSTALL.md), for every application and also
+without Cozystack.
+
 ## What is here
 
 ```
@@ -180,8 +183,18 @@ to give the dashboard a link to a manual.
 
 So the manual here is an ordinary part of the environment: the `handbook`
 component, which serves it itself and is installed next to the application.
-Either your own image with ready documentation or pages directly in the values;
-then nothing needs to be built.
+Without settings it serves the handbook of this catalog, a chapter for every
+application (`impl/docs/manual/`). It can also serve your own image with ready
+documentation, or pages directly from the values; then nothing needs to be built.
+
+### Labs in the browser
+
+`ada-colors`, `oberon-studio` and `x8-lab` run in the browser of the reader, and
+the pod only serves files. One image, `labs-web`, has the pages of all three, the
+handbook, clang and Python, so that a cluster without internet access can use
+them (`impl/deploy/Containerfile.labs`). The three charts have the same
+templates; the page that `/` opens is an annotation in `Chart.yaml`.
+`tools/sandbox-labs-e2e.sh` installs them in a tenant from the working tree.
 
 ## Checks
 
@@ -189,9 +202,9 @@ then nothing needs to be built.
 make check        # same as python3 tools/check.py
 ```
 
-Fifty-nine checks, twelve of them negative controls (mutations): the thing
-being checked is broken on purpose, and the check must turn red. A check that
-cannot fail checks nothing.
+Some of the checks are negative controls (mutations): the thing being checked is
+broken on purpose, and the check must turn red. A check that cannot fail checks
+nothing.
 
 The same checks run in CI before every publication: `.github/workflows/publish.yml`,
 job `catalog`, the catalog checks step, after `cozypkg validate` and before

@@ -33,7 +33,7 @@ spec:
   start: labs
   host: x8.example.org
 </code></pre>
-<p>Without a host, use <code>kubectl -n tenant-example port-forward svc/x8-lab-demo 8080:80</code>. The first run loads Python for the assembler, about 5 MB compressed.</p>
+<p>Without a host, use <code>kubectl -n tenant-example port-forward svc/x8-lab-demo 8080:80</code>. The first run loads Python for the assembler, about 5 MB compressed. Assembling THE takes about ten seconds in the browser.</p>
 <h2>The labs</h2>
 <p>There are six labs with 14 tasks. The first is a program for the bare machine, without any system. The others change THE: fewer pages of core, a system call from a lower layer to a higher one, another time slice, another operator.</p>
 <p>Lab X3 shows why Dijkstra put the message interpreter above the segment controller. Set <code>layerbreak = 1</code>, and the machine waits for ever: each of the two layers needs the other one first.</p>

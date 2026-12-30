@@ -9,7 +9,7 @@ version, installs the machine the way this guide does, and compares the
 screen with a reference bit for bit (finding 67).
 
 Cozystack users do not need this page: the catalog does all of it
-(`site/cozystack/`).
+(`site/cozystack/`). [All ways to install Paleocomputing](../INSTALL.md)
 
 ## What you need
 
@@ -152,6 +152,8 @@ domain, and KubeVirt retries it; it comes up once the new controller leads.
 ## 3. Install the machine
 
 The machine is the Helm chart from the catalog; it installs with plain Helm.
+Releases after v0.1.23 publish it as an OCI chart too, and then this step needs no
+clone: the command is in [INSTALL.md](../INSTALL.md#virtual-machines).
 In the source tree the chart points at the `dev` image with the ROM and disk,
 so pin it to the release first:
 

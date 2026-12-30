@@ -29,6 +29,12 @@ actual circuit description.
 This is not an emulator. The browser computes the state of every wire on every
 clock cycle: whatever the simulation shows is what the real chip would have done.
 
+### Run it in your own cluster
+
+[INSTALL.md](INSTALL.md) has the commands for Cozystack, for any other Kubernetes
+and for your own computer. The labs, the virtual machines and the compilers are
+all there as applications.
+
 ### If you want to check our work yourself
 
 You need Verilator and a C++ compiler:
@@ -57,6 +63,7 @@ compared byte for byte.
 | `18-episode-x8-the.md` | the latest episode: the Electrologica X8 rebuilt from the 1971 simulator of the Mathematisch Centrum and EWD 149, and Dijkstra's THE rebuilt in X8 machine code from his papers; the 1971 test program of the X8, labs ([Russian](18-episode-x8-the.ru.md)) |
 | `15-episode-kube.md` | Kube, a Kubernetes control plane written in Oberon, running inside the Oberon machine ([Russian](15-episode-kube.ru.md)) |
 | `impl/kube/` | the Kube code and how to run it |
+| `INSTALL.md` | how to install everything here: Cozystack, any Kubernetes, your own computer |
 | `marketplace/` | a pluggable catalog for Cozystack: the same machines as applications |
 | `kubevirt/GUIDE.md` | the same machine in your own KubeVirt, without Cozystack ([Russian](kubevirt/GUIDE.ru.md)) |
 | `qemu/GUIDE.md` | the same machine in plain QEMU ([Russian](qemu/GUIDE.ru.md)) |

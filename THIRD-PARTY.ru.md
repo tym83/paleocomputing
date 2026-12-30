@@ -78,3 +78,5 @@ indicate actual or intended publication of this file»*. Из-за этого с
 * Не в репозитории: страница загружает clang и lld, собранные в WebAssembly,
   [@yowasp/clang](https://www.npmjs.com/package/@yowasp/clang) (ISC; LLVM —
   Apache-2.0 WITH LLVM-exception), с jsDelivr.
+
+<!-- TODO ru: a new section about the image labs-web -->

@@ -270,3 +270,5 @@ kubevirt/check_image.sh registry.example.com/virt-launcher:v1.9.0-paleo
 лидера), 59 (VNC), 60 (версии libvirt), 64 (чарт машины), 65 (компонент
 launcher), 67 (проверка на kind), 86 (клавиатура, размер диска, образы по
 дайджесту).
+
+<!-- TODO ru: GUIDE.md links to ../INSTALL.md -->

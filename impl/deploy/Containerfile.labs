@@ -33,7 +33,8 @@ RUN set -eu; \
     cp pyodide.js pyodide.asm.js pyodide.asm.wasm python_stdlib.zip pyodide-lock.json /src/html/x8/pyodide/; \
     cd /src; \
     echo "export const CLANG_URL = new URL('./clang/bundle.js', import.meta.url).href;" > html/red/clang-url.js; \
-    echo "self.PYODIDE_URL = './pyodide/';" > html/x8/pyodide-url.js
+    echo "self.PYODIDE_URL = './pyodide/';" > html/x8/pyodide-url.js; \
+    echo '<!doctype html><title>Paleocomputing</title><meta http-equiv="refresh" content="0; url=manual/"><a href="manual/">Handbook</a>' > html/index.html
 
 FROM docker.io/nginxinc/nginx-unprivileged:1.29-alpine
 COPY --from=pages /src/html/ /usr/share/nginx/html/

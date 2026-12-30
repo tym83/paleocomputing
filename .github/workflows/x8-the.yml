@@ -69,6 +69,8 @@ jobs:
         run: |
           git status --porcelain -- web
           test -z "$(git status --porcelain -- web)"
+      - name: The labs in headless Chrome, unchanged and solved
+        run: tests/labs-page.sh
 
   qemu:
     runs-on: ubuntu-latest

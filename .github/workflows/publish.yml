@@ -105,6 +105,13 @@ jobs:
           # The THE tape for the X8 machine (episode 18); the emulator is in the launcher.
           - name: x8-run
             file: deploy/Containerfile.x8-run
+          # The pages of the browser labs with clang, Python and the handbook: ada-colors,
+          # oberon-studio, x8-lab and handbook. Only the last layer depends on the
+          # architecture. The context is the root: the pages are in site/ and impl/.
+          - name: labs-web
+            context: .
+            file: impl/deploy/Containerfile.labs
+            host-build: true
           # The air relay that connects the radios of Oberon machines (Net.Mod).
           - name: oberon-air
             context: qemu/radio
@@ -176,6 +183,8 @@ jobs:
           case "${{ matrix.image.name }}" in
             oberon-web) want="risc5.wasm risc5.js risc5-chk.wasm risc5-chk.js bench_bounds.json oberon.dsk prom_sd.mem lab.html checks.html"
                         dir=/usr/share/nginx/html ;;
+            labs-web)   want="red/labs.html red/redc.wasm red/clang/bundle.js studio/index.html studio/norebo.wasm studio/toolchains.json x8/lab.html x8/x8.wasm x8/pyodide/pyodide.asm.wasm manual/index.html"
+                        dir=/usr/share/nginx/html ;;
             oberon-run) want="prom.bin oberon.dsk"
                         dir=/opt/oberon/payload ;;
             oberon-air) want="relay.py"; dir="" ;;
@@ -226,7 +235,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [oberon-web, oberon-lab, oberon-run, oberon-air, ada-colors-run, x8-run]
+        name: [oberon-web, labs-web, oberon-lab, oberon-run, oberon-air, ada-colors-run, x8-run]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -437,6 +446,12 @@ jobs:
 
       - uses: sigstore/cosign-installer@v3
 
+      # INSTALL.md prints commands with versions; a release whose instructions
+      # install another release is not published.
+      - name: INSTALL.md names this release
+        if: needs.source.outputs.tag != 'dev'
+        run: python3 tools/check-install.py --release "${{ needs.source.outputs.tag }}"
+
       # The platform component's launcher table, pinned to THIS release's tag.
       # The job waits for launcher, so the table cannot refer to an image
       # that is not in the registry yet.
@@ -488,4 +503,20 @@ jobs:
               --certificate-oidc-issuer https://token.actions.githubusercontent.com \
               "$ref" >/dev/null
             echo "- \`$ref\` — published and signature verified" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      # The same charts for plain Helm, on a Kubernetes without Cozystack (INSTALL.md).
+      - name: Charts for plain Helm
+        run: |
+          set -euo pipefail
+          tag="${{ needs.source.outputs.tag }}"
+          owner=$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')
+          version=${tag#v}; [ "$tag" != dev ] || version=0.0.0-dev
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          marketplace/tools/charts.sh "$RUNNER_TEMP/catalog" "$version" "$RUNNER_TEMP/charts"
+          for chart in "$RUNNER_TEMP"/charts/*.tgz; do
+            name=$(basename "$chart" "-$version.tgz")
+            helm push "$chart" "oci://ghcr.io/$owner/paleocomputing/charts"
+            cosign sign --yes "ghcr.io/$owner/paleocomputing/charts/$name:$version"
+            echo "- \`oci://ghcr.io/$owner/paleocomputing/charts/$name:$version\`" >> "$GITHUB_STEP_SUMMARY"
           done

@@ -1,5 +1,7 @@
 # Oberon in plain QEMU
 
+[All ways to install Paleocomputing](../INSTALL.md)
+
 *Русская версия: [GUIDE.ru.md](GUIDE.ru.md)*
 
 `qemu-system-risc5` is our own QEMU target for Wirth's RISC5 machine. It is

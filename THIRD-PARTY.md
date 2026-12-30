@@ -78,3 +78,14 @@ The order of magnitude and the sign are the same.
 * Not in the repository: the page loads clang and lld compiled to WebAssembly,
   [@yowasp/clang](https://www.npmjs.com/package/@yowasp/clang) (ISC; LLVM under
   Apache-2.0 WITH LLVM-exception), from jsDelivr.
+
+## The image of the browser labs (`labs-web`)
+
+`impl/deploy/Containerfile.labs` puts these into the image, unchanged, so that the
+pages need no internet access. They are not in the repository; the versions are
+pinned in `impl/deploy/labs/package-lock.json`.
+
+* [@yowasp/clang](https://www.npmjs.com/package/@yowasp/clang): clang and lld for
+  WebAssembly, ISC; LLVM under Apache-2.0 WITH LLVM-exception.
+* [Pyodide](https://github.com/pyodide/pyodide): CPython for WebAssembly, MPL-2.0;
+  CPython under the PSF License.

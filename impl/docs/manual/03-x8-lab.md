@@ -16,7 +16,7 @@ spec:
   host: x8.example.org
 ```
 
-Without a host, use `kubectl -n tenant-example port-forward svc/x8-lab-demo 8080:80`. The first run loads Python for the assembler, about 5 MB compressed.
+Without a host, use `kubectl -n tenant-example port-forward svc/x8-lab-demo 8080:80`. The first run loads Python for the assembler, about 5 MB compressed. Assembling THE takes about ten seconds in the browser.
 
 ## The labs
 

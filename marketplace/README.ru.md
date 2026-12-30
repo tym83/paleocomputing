@@ -240,3 +240,5 @@ KubeVirt из `kubevirt/versions.txt`, ставит launcher проходом к
 публикации. Образы лаборатории собираются и подписываются в GitHub Actions
 (`.github/workflows/publish.yml`), подпись — без ключа: личностью выступает сам
 процесс сборки, проверить её может кто угодно.
+
+<!-- TODO ru: README.md has new text: the link to INSTALL.md, "Labs in the browser", the default handbook, no count of checks -->

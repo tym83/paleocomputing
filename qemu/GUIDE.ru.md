@@ -147,3 +147,5 @@ libvirt спрашивает архитектуру у самого эмулят
 | `make -C qemu check` | декодер команд принят генератором самого QEMU |
 | `make -C qemu diff` | QEMU против модели, снятой с настоящего RTL, команда за командой |
 | `make -C qemu fp` | плавающая точка против `risc-fp.c` |
+
+<!-- TODO ru: GUIDE.md links to ../INSTALL.md -->
