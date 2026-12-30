@@ -1,16 +1,22 @@
 #!/bin/sh
 # Check a lab: labs/check.sh <lab> <task> [file]
-#   lab   01..12 (RED), b1..b7 (BLUE), y1..y8 (YELLOW)      task  look | change | break | build
-#   file  defaults to the lab's program in labs/red/, labs/blue/ or labs/yellow/
-# It translates the file with build/redc (blue/build/bluec for .blu; YELLOW:
+#   lab   01..12 (RED), g1..g6 (GREEN), b1..b7 (BLUE), y1..y8 (YELLOW)
+#   task  look | change | break | build
+#   file  defaults to the lab's program in labs/red/, labs/green/, labs/blue/ or labs/yellow/
+# It translates the file with build/redc (green/build/greenc for .grn, blue/build/bluec for .blu; YELLOW:
 # yellow/build/yellowc, after the prelude), runs it and says whether the task is done.
+# The browser page (site/red/labs.html) takes its checks from this file:
+# impl/ada-colors/web/labs.mjs reads the lines of the case below.
 set -u
 cd "$(dirname "$0")/.."
 lab=$1; task=$2; file=${3:-}
 [ -x build/redc ] || make -s fixpoint > /dev/null
-[ -n "$file" ] || file=$(ls labs/red/$lab-*.red labs/blue/$lab-*.blu 2>/dev/null | head -1)
+[ -n "$file" ] || file=$(ls labs/red/$lab-*.red labs/green/$lab-*.grn labs/blue/$lab-*.blu 2>/dev/null | head -1)
 cc=build/redc
-case "$file" in *.blu) cc=blue/build/bluec; [ -x $cc ] || make -s -C blue fixpoint > /dev/null;; esac
+case "$file" in
+  *.grn) cc=green/build/greenc; [ -x $cc ] || make -s -C green fixpoint > /dev/null;;
+  *.blu) cc=blue/build/bluec; [ -x $cc ] || make -s -C blue fixpoint > /dev/null;;
+esac
 [ -n "$file" ] || file=$(ls labs/yellow/$lab-*.yel 2>/dev/null | head -1)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 translate() {
@@ -57,6 +63,24 @@ case "$lab/$task" in
   12/look)   want "no circle of waiting" "Every process waits only for processes below it; the society finishes." "run it unchanged" ;;
   12/change) want "drum transfers 0" "With a core page per segment the segment controller never touches the drum." "set CONST ncore := 8" ;;
   12/break)  want "deadlock" "The segment controller waited for the message interpreter, which needed the segment controller to read its vocabulary: the reason THE puts the console on level 2." "set report_dumps to TRUE" ;;
+  g1/look)   want "caller goes on with 49" "The answer was ready at once, but the caller was held until the accept body ended." "run it unchanged" ;;
+  g1/change) want "^.0 ms. caller goes on" "The meeting ends with the accept body: what stands after it no longer holds the caller." "move the delay out of the accept body, after end ASK" ;;
+  g1/break)  want "TASKING_ERROR" "A GREEN task does not run until somebody initiates it, and a call of an inactive task raises TASKING_ERROR." "remove initiate SERVER" ;;
+  g2/look)   want "got 5" "The fourth item had to wait: the guard on PUT_ITEM was false, so the call stayed in the queue of the entry." "run it unchanged" ;;
+  g2/change) want "45 ms. put 2" "With one slot the producer is let in only after each item is taken." "set SIZE : constant INTEGER := 1" ;;
+  g2/break)  want "53 ms. got 2" "Without the guard the buffer hands out a slot nobody has filled: an old item comes a second time." "remove when COUNT > 0 => before accept GET_ITEM" ;;
+  g3/look)   want "popped 42" "The user has the type and its operations and nothing else." "run it unchanged" ;;
+  g3/change) want "peek 7" "What the package declares above private is all there is for its user." "declare function PEEK(S : INT_STACK) return INTEGER in STACKS, write its body, print \"peek\" and PEEK(S)" ;;
+  g3/break)  want "are not visible here" "The components of a private type exist only inside its package (RM79 7.4)." "write S.TOP := 0; in PRIVATE_LAB" ;;
+  g4/look)   want "swapped: 1979 1978 RG" "Two instances with one name: SWAP is overloaded, and the arguments choose." "run it unchanged" ;;
+  g4/build)  want "bigger 7" "The body may compare only because the comparison was passed in." "write a generic function BIGGER with the parameters type ELEM and function ABOVE, make MAX from it for INTEGER, print \"bigger\" and MAX(3, 7)" ;;
+  g4/break)  want "EXCHANGE cannot be called" "A generic unit is a pattern: only its instances can be called (RM79 12.3)." "call EXCHANGE(I, J) instead of SWAP(I, J)" ;;
+  g5/look)   want "1 of 2 workers through" "Nothing gives the lock back: for the server a dead worker is a worker that has not called yet." "run it unchanged" ;;
+  g5/change) want "2 of 2 workers through" "Every way out of the critical part has to call RELEASE, and the language does not help." "call LOCK.RELEASE in the handler of worker 1" ;;
+  g5/break)  want "deadlock" "Worker 2 waits on SEIZE, the lock on RELEASE, and the main program cannot end while they exist." "remove the abort at the end" ;;
+  g6/look)   want "54 rendezvous" "Nine lines cost fifty-four meetings with semaphore tasks." "run it unchanged" ;;
+  g6/change) want "printed 12 lines with 72 rendezvous" "Six rendezvous for every line." "set ITEMS to 4" ;;
+  g6/break)  want "deadlock" "A mutex that starts at zero lets nobody in, and everybody waits for somebody else to leave." "start MUTEX at 0" ;;
   b1/look)   want "light number 2 and color number 3" "One literal, two types, two positions: the context, or [T]\$\$, says which." "run it unchanged" ;;
   b1/change) want "FLASHING" "A new literal is a new name of the type; SELECT and SUCC follow it." "add \\FLASHING to LIGHT and make NEXT_LIGHT go from \\AMBER to it" ;;
   b1/break)  want "no ordering" "An UNORDERED type has = and <> and nothing else (3.4.4.1)." "write IF S < \\SPADES THEN ... END IF;" ;;

@@ -1,0 +1,45 @@
+-- Lab G3. A private type (RM79 7.4). The package says that INT_STACK exists
+-- and what can be done with it; how it is made stands after the word private,
+-- for the compiler and not for the user.
+package STACKS is
+   type INT_STACK is private;
+   procedure PUSH(S : in out INT_STACK; X : INTEGER);
+   procedure POP(S : in out INT_STACK; X : out INTEGER);
+   function PEEK(S : INT_STACK) return INTEGER;
+private
+   type INT_STACK is record
+      TOP : INTEGER := 0;
+      SPACE : array (1 .. 10) of INTEGER;
+   end record;
+end STACKS;
+
+package body STACKS is
+   procedure PUSH(S : in out INT_STACK; X : INTEGER) is
+   begin
+      S.TOP := S.TOP + 1;
+      S.SPACE(S.TOP) := X;
+   end PUSH;
+
+   procedure POP(S : in out INT_STACK; X : out INTEGER) is
+   begin
+      X := S.SPACE(S.TOP);
+      S.TOP := S.TOP - 1;
+   end POP;
+
+   function PEEK(S : INT_STACK) return INTEGER is
+   begin
+      return S.SPACE(S.TOP);
+   end PEEK;
+end STACKS;
+
+restricted(STACKS, TEXT_IO) procedure PRIVATE_LAB is
+   use STACKS, TEXT_IO;
+   S : INT_STACK;
+   X : INTEGER;
+begin
+   PUSH(S, 7);
+   PUSH(S, 42);
+   POP(S, X);
+   PUT("popped"); PUT(X); PUT(NEWLINE);
+   PUT("peek"); PUT(PEEK(S)); PUT(NEWLINE);
+end PRIVATE_LAB;

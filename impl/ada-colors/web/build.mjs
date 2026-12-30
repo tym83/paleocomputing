@@ -8,13 +8,15 @@
 //                           headers a translated program includes, libc and
 //                           the compiler builtins for wasm32-wasip1-threads
 //   examples.js             the example programs, read from the repository
+//   labs.js                 the labs, their tasks and checks, from labs/ (labs.mjs)
 //
 // The libc comes from wasi-sdk: the clang package carries a sysroot without
 // threads. Both downloads are pinned by checksum.
 //
 //   node build.mjs            write the files into site/red/
 //   node build.mjs --check    build and compare with what is committed
-import { runClang } from '@yowasp/clang';
+//   node build.mjs --texts    only examples.js and labs.js: nothing is compiled
+//   node build.mjs --solutions <file>   the lab solutions, for test-labs.sh
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -22,6 +24,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { CFLAGS, CLANG_VERSION, ldflags } from '../../../site/red/flags.js';
 import { pack, unpack, tree } from '../../../site/red/pack.js';
+import { readLabs, readSolutions } from './labs.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const A = path.resolve(here, '..');              // impl/ada-colors
@@ -29,9 +32,8 @@ const ROOT = path.resolve(A, '../..');
 const SITE = path.join(ROOT, 'site/red');
 const CACHE = path.join(here, '.cache');
 const check = process.argv.includes('--check');
-
-const pkg = JSON.parse(fs.readFileSync(path.join(here, 'node_modules/@yowasp/clang/package.json')));
-if (pkg.version !== CLANG_VERSION) throw new Error(`clang ${pkg.version} installed, the page uses ${CLANG_VERSION}`);
+const textsOnly = process.argv.includes('--texts');
+const solutionsTo = process.argv.includes('--solutions') && process.argv[process.argv.indexOf('--solutions') + 1];
 
 const SDK = 'https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/';
 const DOWNLOADS = {
@@ -71,6 +73,12 @@ function readTree(dir, skip = () => false) {
   }
   return t;
 }
+
+// Everything that comes out of a compiler.
+async function compiled() {
+const { runClang } = await import('@yowasp/clang');
+const pkg = JSON.parse(fs.readFileSync(path.join(here, 'node_modules/@yowasp/clang/package.json')));
+if (pkg.version !== CLANG_VERSION) throw new Error(`clang ${pkg.version} installed, the page uses ${CLANG_VERSION}`);
 
 const x = extract();
 const inc = path.join(x, 'wasi-sysroot-34.0/include', T);
@@ -120,6 +128,18 @@ const deps = (typeof depText === 'string' ? depText : new TextDecoder().decode(d
 const toolchain = { 'rt/paleo.h': rtFiles['paleo.h'], 'paleo.o': paleo, 'rtlib/libclang_rt.builtins.a': BUILTINS };
 for (const d of deps) toolchain[d.slice(1)] = fs.readFileSync(path.join(inc, d.slice(`/sysroot/include/${T}/`.length)));
 for (const n of LIBS) toolchain[`sysroot/lib/${T}/${n}`] = fs.readFileSync(path.join(lib, n));
+return {
+  toolchain,
+  outputs: {
+    'redc.wasm': redc,
+    'greenc.wasm': greenc,
+    'bluec.wasm': bluec,
+    'yellowc.wasm': yellowc,
+    'prelude.yel': fs.readFileSync(path.join(A, 'yellow/lib/prelude.yel')),
+    'toolchain.bin': zlib.deflateSync(pack(toolchain), { level: 9 }),
+  },
+};
+}
 
 // Examples: the labs, the NonStop kernel, the Kubernetes loops, the examples of
 // chapter 14 of the RED manual, GREEN tasking, THE and its contrast programs in
@@ -183,13 +203,28 @@ const RED_MANUAL = {
   '14.5.3-round-robin': () => manualBody('14.5.3-round-robin') + R('14.5.3-main.red'),
 };
 
+// the ten contract problems of 1979, as problems/run/run.sh and
+// problems/run/green/run.sh make them from the printed solutions
+const body = (text, mark) => text.slice(text.indexOf(mark)).split('\n').slice(1).join('\n');
+const slugs = (lang, ext) => fs.readdirSync(path.join(A, `problems/original/${lang}`)).filter((f) => /^\d/.test(f)).sort()
+  .map((f) => path.basename(f, ext));
+const P = (f) => part(`problems/run/${f}`);
+const redProblem = (n) => P('configuration.red') + P(`${n.slice(0, 2)}-units.red`) + '\n' +
+  sed(`problems/run/${n}.sed`, body(read(`problems/original/red/${n}.red`), '\n% -----').replace(/^% -----.*\n/, '')) +
+  P(`${n.slice(0, 2)}-main.red`);
+const greenProblem = (n) => P(`green/${n.slice(0, 2)}-units.grn`) +
+  sed(`problems/run/green/${n}.sed`, body(read(`problems/original/green/${n}.grn`), '\n-- -----').replace(/^-- -----.*\n/, '')) +
+  P(`green/${n.slice(0, 2)}-main.grn`);
+const CARDS = 'STATUS'.padEnd(80) + '\n' + 'DONE'.padEnd(80) + '\n';
+
 const labs = (lang, ext) => fs.readdirSync(path.join(A, `labs/${lang}`)).filter((f) => f.endsWith(ext)).sort()
   .map((f) => `labs/${lang}/${f}`);
 const contrast = (lang, ext) => ['failure', 'readers', 'timeout'].map((n) => `os/contrast/${n}_${lang}${ext}`);
 const EXAMPLES = [
   ...labs('red', '.red'),
-  'os/pairs.red', 'kube/kube.red', 'kube/kube_ha.red',
-  'green/tests/tasking.grn', 'kube/kube_green.grn',
+  'os/pairs.red', 'kube/kube.red', 'kube/kube_ha.red', 'os/the_kube.red', ...['failure', 'readers', 'timeout'].map((n) => `os/contrast/${n}.red`),
+  ...labs('green', '.grn'),
+  'green/tests/tasking.grn', 'os/the_green.grn', 'os/the_kube_green.grn', 'kube/kube_green.grn', ...contrast('green', '.grn'),
   ...labs('blue', '.blu'),
   'os/the.blu', 'os/the_kube_blue.blu', 'kube/kube_blue.blu', ...contrast('blue', '.blu'),
   ...labs('yellow', '.yel'),
@@ -204,6 +239,10 @@ for (const n of ['integrate', 'generic-stack', 'producer-consumer', 'sum', 'appe
   EXAMPLES.push({ path: `blue/corpus/${n}.blu`, source: blueCorpus(n), input: part(`blue/corpus/${n}.in`) });
 for (const n of ['H1893-arraysum', 'E14-realtime', 'E17-exceptions', 'E22-searchtree', 'E26-exchangesort'])
   EXAMPLES.push({ path: `yellow/corpus/${n}.yel`, source: yellowCorpus(n), input: '' });
+for (const n of slugs('red', '.red'))
+  EXAMPLES.push({ path: `problems/run/${n}.red`, source: redProblem(n), input: CARDS });
+for (const n of slugs('green', '.grn'))
+  EXAMPLES.push({ path: `problems/run/green/${n}.grn`, source: greenProblem(n), input: '' });
 const ORDER = Object.values(LANGS);
 const examples = EXAMPLES.map(({ path: p, source, input }) => ({
   path: p, lang: LANGS[path.extname(p)], source: LANGS[path.extname(p)] === 'blue' ? withBlueLibs(source) : source,
@@ -212,15 +251,16 @@ const examples = EXAMPLES.map(({ path: p, source, input }) => ({
 const examplesJs = '// Generated by impl/ada-colors/web/build.mjs from the repository; do not edit.\n' +
   'export const EXAMPLES = ' + JSON.stringify(examples, null, 1) + ';\n';
 
-const outputs = {
-  'redc.wasm': redc,
-  'greenc.wasm': greenc,
-  'bluec.wasm': bluec,
-  'yellowc.wasm': yellowc,
-  'prelude.yel': fs.readFileSync(path.join(A, 'yellow/lib/prelude.yel')),
-  'toolchain.bin': zlib.deflateSync(pack(toolchain), { level: 9 }),
-  'examples.js': Buffer.from(examplesJs),
-};
+const labsJs = '// Generated by impl/ada-colors/web/build.mjs from impl/ada-colors/labs/; do not edit.\n' +
+  'export const LABS = ' + JSON.stringify(readLabs(A, withBlueLibs), null, 1) + ';\n';
+
+if (solutionsTo) {
+  fs.writeFileSync(solutionsTo, JSON.stringify(readSolutions(A, withBlueLibs)));
+  process.exit(0);
+}
+const { toolchain, outputs } = textsOnly ? { outputs: {} } : await compiled();
+outputs['examples.js'] = Buffer.from(examplesJs);
+outputs['labs.js'] = Buffer.from(labsJs);
 
 if (check) {
   // zlib output may differ between zlib builds, so the toolchain is compared unpacked

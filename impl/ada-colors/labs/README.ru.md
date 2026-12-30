@@ -57,6 +57,8 @@ labs/check.sh 11 break /tmp/c1.red
 решение должно проходить, а исходная программа без правки — нет. CI запускает
 его в каждом пулреквесте.
 
+<!-- TODO ru: the section GREEN of README.md (labs g1..g6) and the paragraph about site/red/labs.html -->
+
 ## BLUE
 
 Ещё семь упражнений, на BLUE — проекте SofTech 1978 года, который выбыл после
