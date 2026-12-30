@@ -514,9 +514,12 @@ jobs:
           version=${tag#v}; [ "$tag" != dev ] || version=0.0.0-dev
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
           marketplace/tools/charts.sh "$RUNNER_TEMP/catalog" "$version" "$RUNNER_TEMP/charts"
+          # The registry drops a connection now and then: pushing and signing
+          # the same chart again is harmless.
+          retry() { for wait in 5 20 60; do "$@" && return; echo "again in $wait s: $*"; sleep "$wait"; done; "$@"; }
           for chart in "$RUNNER_TEMP"/charts/*.tgz; do
             name=$(basename "$chart" "-$version.tgz")
-            helm push "$chart" "oci://ghcr.io/$owner/paleocomputing/charts"
-            cosign sign --yes "ghcr.io/$owner/paleocomputing/charts/$name:$version"
+            retry helm push "$chart" "oci://ghcr.io/$owner/paleocomputing/charts"
+            retry cosign sign --yes "ghcr.io/$owner/paleocomputing/charts/$name:$version"
             echo "- \`oci://ghcr.io/$owner/paleocomputing/charts/$name:$version\`" >> "$GITHUB_STEP_SUMMARY"
           done
