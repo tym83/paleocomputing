@@ -23,8 +23,8 @@
 
 ### What you need
 
-- Cozystack 1.7.0 or later. It is the first release whose `cozypkg` can connect a repository.
-- To connect the catalog, administrator access to the Cozystack cluster. To order, access to a tenant.
+- Cozystack 1.7.1 or later. It is the first release whose `cozypkg` checks the signature of a repository.
+- To connect the catalog, administrator access to the Cozystack cluster. For ordering, the kubeconfig of a tenant or the role `super-admin` in it. The role `admin` covers only the applications that come with Cozystack.
 - `cozypkg`, `kubectl` and the [Flux command line](https://fluxcd.io/flux/installation/#install-the-flux-cli). `cozypkg` calls `flux` to download the catalog.
 - In the quota of the tenant, for each application with a web page, a limit of 0.5 CPU and 128 MiB of memory. A Handbook takes 0.2 CPU and 64 MiB, and a Language Pack 0.5 CPU and 512 MiB while its program runs. These applications need no disk.
 - For Oberon VM, X8 VM and Oberon Kube, the KubeVirt that Cozystack installs, and a volume of 1 GiB for every machine. An Oberon machine keeps one processor core of its host busy all the time.
@@ -53,27 +53,17 @@ sudo install cozypkg /usr/local/bin/
 
 ### Administrator: connect the catalog
 
-The catalog is two repositories, languages and machines. `tap` registers a repository, and `add` puts its applications into the catalog of every tenant:
+The catalog is two repositories, languages and machines. `tap` registers a repository and installs nothing:
 
 ```sh
 cozypkg tap oci://ghcr.io/tym83/paleocomputing/languages:v0.1.24
-cozypkg add paleocomputing.languages
 cozypkg tap oci://ghcr.io/tym83/paleocomputing/machines:v0.1.24
-cozypkg add paleocomputing.machines
 ```
 
-`add` asks which variant to install. There is only one, so press Enter:
+To put their applications into the catalog of every tenant, create a `Package` for each:
 
-```
-PackageSource: paleocomputing.languages
-Available variants:
-  1. default
-Select variant [1]:
-```
-
-Without a terminal, these manifests do the same as the two `add` commands:
-
-```yaml
+```bash
+kubectl apply -f - <<EOF
 apiVersion: cozystack.io/v1alpha1
 kind: Package
 metadata:
@@ -87,13 +77,32 @@ metadata:
   name: paleocomputing.machines
 spec:
   variant: default
+EOF
 ```
+
+`cozypkg add paleocomputing.languages paleocomputing.machines` creates the same packages and asks for the variant of each in the terminal. There is only one, so press Enter:
+
+```
+PackageSource: paleocomputing.languages
+Available variants:
+  1. default
+Select variant [1]:
+```
+
+`cozypkg` 1.8.1 can also ask about packages of the platform itself that this catalog does not need, such as `cozystack.keycloak`, and Enter installs them. If you see such a question, press Ctrl-C: nothing is created before the last answer. The manifest of the `Package` asks nothing.
 
 The catalog is ready when both packages are, and this command lists eleven applications:
 
 ```sh
 kubectl get package paleocomputing.languages paleocomputing.machines
 kubectl get applicationdefinitions | grep -E 'ada-colors|oberon|x8|langpack|handbook|workbench'
+```
+
+The API server of Cozystack then restarts to learn the new kinds, which takes up to three minutes. Until it is done, an order can fail with `no matches for kind`. Wait for it:
+
+```bash
+until kubectl api-resources --api-group=apps.cozystack.io 2>/dev/null | grep oberon; do sleep 5; done
+kubectl -n cozy-system rollout status deployment/cozystack-api
 ```
 
 ### Administrator: virtual machines with foreign processors
@@ -144,6 +153,8 @@ The names of the resources are the name of the application and the name of the o
 kubectl -n tenant-example wait deployment/ada-colors-demo --for=condition=Available --timeout=5m
 kubectl -n tenant-example port-forward service/ada-colors-demo 8080:80
 ```
+
+Forwarding a port, here and below, takes the rights of a platform administrator: the roles of a tenant do not include it.
 
 Open <http://localhost:8080/>. A browser gives Ada Colors the shared memory that it needs only on localhost or over https, so an address like `http://10.0.0.5:8080/` does not work for it.
 

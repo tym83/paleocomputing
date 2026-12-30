@@ -23,8 +23,8 @@
 
 ### Что понадобится
 
-- Cozystack 1.7.0 или новее. Это первый релиз, в котором `cozypkg` умеет подключать репозитории.
-- Чтобы подключить каталог, нужны права администратора кластера Cozystack. Чтобы заказать приложение, достаточно доступа к тенанту.
+- Cozystack 1.7.1 или новее. Это первый релиз, в котором `cozypkg` проверяет подпись репозитория.
+- Чтобы подключить каталог, нужны права администратора кластера Cozystack. Чтобы заказать приложение, нужен kubeconfig тенанта или роль `super-admin` в нём. Роли `admin` доступны только приложения из состава Cozystack.
 - `cozypkg`, `kubectl` и [программа командной строки Flux](https://fluxcd.io/flux/installation/#install-the-flux-cli). `cozypkg` вызывает `flux`, чтобы скачать каталог.
 - В квоте тенанта на каждое приложение с веб-страницей нужен лимит 0,5 CPU и 128 МиБ памяти. Handbook занимает 0,2 CPU и 64 МиБ, а Language Pack, пока работает его программа, 0,5 CPU и 512 МиБ. Диск этим приложениям не нужен.
 - Для Oberon VM, X8 VM и Oberon Kube нужен KubeVirt, который Cozystack устанавливает сам, и том на 1 ГиБ для каждой машины. Машина с Обероном всё время полностью занимает одно ядро процессора своего узла.
@@ -53,27 +53,17 @@ sudo install cozypkg /usr/local/bin/
 
 ### Администратору: подключить каталог
 
-Каталог состоит из двух репозиториев: языков и машин. Команда `tap` подключает репозиторий, а команда `add` добавляет его приложения в каталог каждого тенанта:
+Каталог состоит из двух репозиториев: языков и машин. Команда `tap` подключает репозиторий, но ничего не устанавливает:
 
 ```sh
 cozypkg tap oci://ghcr.io/tym83/paleocomputing/languages:v0.1.24
-cozypkg add paleocomputing.languages
 cozypkg tap oci://ghcr.io/tym83/paleocomputing/machines:v0.1.24
-cozypkg add paleocomputing.machines
 ```
 
-`add` спрашивает, какой вариант установить. Вариант один, поэтому нажмите Enter:
+Чтобы их приложения появились в каталоге каждого тенанта, создайте для каждого репозитория `Package`:
 
-```
-PackageSource: paleocomputing.languages
-Available variants:
-  1. default
-Select variant [1]:
-```
-
-Если команды выполняются без терминала, вместо обеих команд `add` примените эти манифесты:
-
-```yaml
+```bash
+kubectl apply -f - <<EOF
 apiVersion: cozystack.io/v1alpha1
 kind: Package
 metadata:
@@ -87,13 +77,32 @@ metadata:
   name: paleocomputing.machines
 spec:
   variant: default
+EOF
 ```
+
+Команда `cozypkg add paleocomputing.languages paleocomputing.machines` создаёт такие же объекты, но спрашивает вариант каждого в терминале. Вариант один, поэтому нажмите Enter:
+
+```
+PackageSource: paleocomputing.languages
+Available variants:
+  1. default
+Select variant [1]:
+```
+
+`cozypkg` 1.8.1 может спросить и о пакетах самой платформы, которые этому каталогу не нужны, например о `cozystack.keycloak`, и по нажатию Enter установит их. Если вы увидели такой вопрос, нажмите Ctrl-C: до последнего ответа ничего не создаётся. С манифестом `Package` вопросов не будет.
 
 Каталог готов, когда готовы оба пакета, а вторая команда выводит одиннадцать приложений:
 
 ```sh
 kubectl get package paleocomputing.languages paleocomputing.machines
 kubectl get applicationdefinitions | grep -E 'ada-colors|oberon|x8|langpack|handbook|workbench'
+```
+
+После этого API-сервер Cozystack перезапускается, чтобы узнать о новых видах объектов; это занимает до трёх минут. Пока он не закончил, заказ может получить ответ `no matches for kind`. Дождитесь окончания:
+
+```bash
+until kubectl api-resources --api-group=apps.cozystack.io 2>/dev/null | grep oberon; do sleep 5; done
+kubectl -n cozy-system rollout status deployment/cozystack-api
 ```
 
 ### Администратору: виртуальные машины с чужими процессорами
@@ -144,6 +153,8 @@ spec:
 kubectl -n tenant-example wait deployment/ada-colors-demo --for=condition=Available --timeout=5m
 kubectl -n tenant-example port-forward service/ada-colors-demo 8080:80
 ```
+
+Чтобы перенаправить порт, здесь и дальше нужны права администратора платформы: ролям тенанта это не разрешено.
 
 Откройте <http://localhost:8080/>. Ada Colors нужна общая память потоков, а браузер выделяет её только страницам с localhost или по https. Поэтому по адресу вида `http://10.0.0.5:8080/` это приложение не заработает.
 
